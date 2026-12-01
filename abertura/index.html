@@ -38,7 +38,7 @@ body{background:linear-gradient(180deg,var(--sky-top) 0%,var(--sky-mid) 38%,var(
 .script.on{opacity:1;transform:none}
 .bottom{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + clamp(28px,7vh,64px));display:flex;flex-direction:column;align-items:center;gap:16px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));text-align:center;opacity:0;transform:translateY(16px);transition:opacity 1s ease,transform 1s ease}
 .bottom.on{opacity:1;transform:none}
-.tagline{font-size:clamp(16px,2.4vw,21px);font-weight:500;color:var(--ink-soft);max-width:36em;text-shadow:0 1px 12px rgba(5,15,50,.6);text-wrap:balance}
+.tagline{font-size:clamp(16px,2.4vw,21px);font-weight:500;color:var(--ink-soft);max-width:46em;text-shadow:0 1px 12px rgba(5,15,50,.6);text-wrap:balance}
 .start{pointer-events:auto;display:inline-flex;align-items:center;gap:12px;padding:15px 30px 15px 18px;border-radius:999px;border:1px solid var(--glass-line);background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:var(--ink);font:600 1.15rem var(--f-round);cursor:pointer;box-shadow:0 12px 40px -12px rgba(5,15,60,.6),inset 0 1px 0 rgba(255,255,255,.35);transition:transform .2s ease,background .2s ease}
 .start:hover{transform:translateY(-2px);background:rgba(255,255,255,.24)}
 .start:focus-visible{outline:3px solid var(--moon);outline-offset:4px}
@@ -353,6 +353,22 @@ const PANDA_REST = new THREE.Vector3(seat.cx, WORD_Y + seat.top - 0.06, 0.04);
 panda.position.copy(PANDA_REST);
 scene.add(panda);
 
+/* Panda em imagem (fotorrealista): se existir o arquivo, ele entra no lugar do panda 3D.
+   A imagem precisa ter fundo transparente (PNG) e o panda sentado, com as pernas para a frente. */
+const PANDA_IMG = window.PANDA_IMG || "panda.png";
+const PANDA_IMG_HEIGHT = 1.45;   // altura do panda na cena (a palavra tem 1.6)
+const PANDA_IMG_SINK = 0.12;     // quanto a base da imagem desce na frente do "l"
+let pandaPhoto = null;
+new THREE.TextureLoader().load(PANDA_IMG, tex => {
+  tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+  const ar = tex.image.width / tex.image.height;
+  const geo = new THREE.PlaneGeometry(PANDA_IMG_HEIGHT * ar, PANDA_IMG_HEIGHT); geo.translate(0, PANDA_IMG_HEIGHT / 2, 0);
+  pandaPhoto = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: 0.04, toneMapped: false, side: THREE.DoubleSide }));
+  pandaPhoto.renderOrder = 30;
+  scene.add(pandaPhoto);
+  panda.visible = false;
+}, undefined, () => { /* sem imagem: continua o panda 3D */ });
+
 /* ---------- Rio de brilhos ---------- */
 function makeSparkles(n) {
   const geo = new THREE.BufferGeometry();
@@ -451,8 +467,18 @@ function frame(now) {
   // panda cai em cima do "l" e começa a acenar
   const pk = clamp01((T - 1.75) / 0.9);
   const lBob = letters[lIdx].m.position.y;
-  panda.visible = T > 1.75;
-  panda.position.set(PANDA_REST.x, PANDA_REST.y + lBob + (1 - bounce(pk)) * 4.5, PANDA_REST.z);
+  const dropY = (1 - bounce(pk)) * 4.5;
+  if (pandaPhoto) {
+    panda.visible = false;
+    pandaPhoto.visible = T > 1.75;
+    pandaPhoto.position.set(PANDA_REST.x, PANDA_REST.y + lBob + dropY - PANDA_IMG_SINK, PANDA_REST.z + 0.32);
+    pandaPhoto.scale.set(1 - Math.sin(time * 1.6) * 0.006, 1 + Math.sin(time * 1.6) * 0.012, 1); // respirando
+    pandaPhoto.rotation.z = Math.sin(time * 0.8) * 0.025 * clamp01((T - 2.7) / 0.5);
+    pandaPhoto.rotation.y = Math.atan2(camera.position.x - pandaPhoto.position.x, camera.position.z - pandaPhoto.position.z); // sempre de frente para a câmera
+  } else {
+    panda.visible = T > 1.75;
+  }
+  panda.position.set(PANDA_REST.x, PANDA_REST.y + lBob + dropY, PANDA_REST.z);
   const { armR, head } = panda.userData;
   const wave = clamp01((T - 2.7) / 0.5);
   armR.rotation.z = -0.55 + wave * Math.sin(time * 6) * 0.35 - (1 - wave) * 1.6; // braço sobe e acena
