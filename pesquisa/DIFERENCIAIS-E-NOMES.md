@@ -2,6 +2,12 @@
 
 > Pesquisa de 02/12/2026. Complementa `PESQUISA.md`.
 
+## ✅ Decisão: **Canção de Acalanta**
+- "Acalanta" é o verbo *acalantar* ("ela acalanta o bebê"). Essa grafia é mais diferente que "Acalanto", então é mais fácil de registrar e de achar domínio e @ livres.
+- Busca de 02/12: **nenhum app ou produto** com "Canção de Acalanta", "Acalanta" ou "Canção de Acalanto".
+- **Descartados:** *Canção de Naninha*, porque já existe na Hotmart a **"Canção Naninha"**, uma canção de ninar personalizada ([listagem](https://hotmart.com/pt-br/marketplace/produtos/naninha/E58446881M)), que é quase o mesmo nome e a mesma ideia do nosso extra. *Nana* sozinho é genérico e já é usado (Nana Bebé, Nanafy).
+- **Falta:** busca no INPI (classes 9 e 41), Registro.br (acalanta.com.br, cancaodeacalanta.com.br) e @ no Instagram.
+
 ---
 
 ## 1. O nome "Acalanto"

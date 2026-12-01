@@ -37,7 +37,7 @@ Pais exaustos com um bebê que chora, grita, não pega no sono ou acorda toda ho
 - **Ninar Mágico**
 - **Soninho em 1 Toque**
 
-Nome de trabalho até decidirmos: **Ninho Sonoro**. Antes de fechar, conferir domínio, @ no Instagram e registro no INPI.
+**Nome escolhido em 02/12: Canção de Acalanta** ("acalanta" vem do verbo acalantar). Falta conferir INPI (classes 9 e 41), domínio e @ no Instagram.
 
 ### O que a pessoa recebe: um web app (PWA) que se instala no celular como app
 | Módulo | Conteúdo | Uso |

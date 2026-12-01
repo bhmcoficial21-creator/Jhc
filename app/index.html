@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Ninho Sonoro</title>
+<title>Canção de Acalanta</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="theme-color" content="#0E1828">
 <meta name="description" content="Sons, canções e passo a passo para acalmar o bebê. Modo Noite sem tela.">
@@ -200,9 +200,9 @@ nav.tabs button[aria-current="page"]{color:var(--moon)}
 <body>
 <div class="app">
   <header class="top">
-    <div class="brand" aria-label="Ninho Sonoro">
+    <div class="brand" aria-label="Canção de Acalanta">
       <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="23" fill="#16233A"/><path d="M29.5 11a12 12 0 1 0 7.5 21.4A13 13 0 0 1 29.5 11z" fill="#F5C98A"/><path d="M9 33c4 4.5 9.5 7 15 7s11-2.5 15-7" fill="none" stroke="#9AAAC0" stroke-width="2.4" stroke-linecap="round"/><path d="M12 37c3.5 2.6 7.6 4 12 4s8.5-1.4 12-4" fill="none" stroke="#9AAAC0" stroke-width="2.4" stroke-linecap="round" opacity=".55"/></svg>
-      Ninho Sonoro
+      Canção de Acalanta
     </div>
     <button class="iconbtn" id="btnNight" aria-label="Abrir Modo Noite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
   </header>
@@ -501,9 +501,9 @@ const SONGS = [
     notes: seq("E4:.5 E4:.5 G4:2 E4:.5 E4:.5 G4:2 E4:.5 G4:.5 C5:1 B4:1.5 A4:.5 A4:1 G4:1 D4:.5 E4:.5 F4:1 D4:1 D4:.5 E4:.5 F4:2 D4:.5 F4:.5 B4:.5 A4:.5 G4:1 B4:1 C5:2 C4:.5 C4:.5 C5:2 A4:.5 F4:.5 G4:2 E4:.5 C4:.5 F4:1 G4:1 A4:1 G4:2 C4:.5 C4:.5 C5:2 A4:.5 F4:.5 G4:2 E4:.5 C4:.5 F4:1 E4:.5 D4:.5 C4:3") },
   { id:"brilha", title:"Brilha, Brilha, Estrelinha", sub:"Tradicional", color:"#C9D8F2", tempo:62, pad:["C3","G3"], transpose:0,
     notes: seq("C4:1 C4:1 G4:1 G4:1 A4:1 A4:1 G4:2 F4:1 F4:1 E4:1 E4:1 D4:1 D4:1 C4:2 G4:1 G4:1 F4:1 F4:1 E4:1 E4:1 D4:2 G4:1 G4:1 F4:1 F4:1 E4:1 E4:1 D4:2 C4:1 C4:1 G4:1 G4:1 A4:1 A4:1 G4:2 F4:1 F4:1 E4:1 E4:1 D4:1 D4:1 C4:3") },
-  { id:"algodao", title:"Lua de Algodão", sub:"Original Ninho Sonoro", color:"#B9E0C4", tempo:58, pad:["C3","G3"], transpose:2,
+  { id:"algodao", title:"Lua de Algodão", sub:"Original Canção de Acalanta", color:"#B9E0C4", tempo:58, pad:["C3","G3"], transpose:2,
     notes: seq("E4:2 D4:1 C4:2 D4:1 E4:3 G4:3 A4:2 G4:1 E4:2 D4:1 C4:6 D4:2 E4:1 G4:2 E4:1 D4:3 C4:3 D4:2 E4:1 D4:2 C4:1 A3:3 C4:3 E4:2 D4:1 C4:2 D4:1 E4:3 G4:3 A4:2 C5:1 A4:2 G4:1 E4:6 D4:2 E4:1 D4:2 C4:1 A3:3 G3:3 C4:6") },
-  { id:"estrelas", title:"Ninho de Estrelas", sub:"Original Ninho Sonoro", color:"#E6C3E0", tempo:56, pad:["F3","C4"], transpose:-2,
+  { id:"estrelas", title:"Ninho de Estrelas", sub:"Original Canção de Acalanta", color:"#E6C3E0", tempo:56, pad:["F3","C4"], transpose:-2,
     notes: seq("G4:2 E4:1 G4:2 A4:1 G4:3 E4:3 D4:2 E4:1 G4:2 E4:1 D4:6 C4:2 D4:1 E4:2 G4:1 A4:3 G4:3 E4:2 D4:1 C4:2 D4:1 C4:6 A4:2 G4:1 A4:2 C5:1 A4:3 G4:3 E4:2 G4:1 A4:2 G4:1 E4:6 D4:2 E4:1 G4:2 E4:1 D4:3 C4:3 D4:2 E4:1 D4:2 D4:1 C4:6") }
 ];
 function boxNote(midi, t, dur, vol, out){
@@ -606,7 +606,7 @@ function refresh(){
 }
 function updateMediaSession(){
   if(!("mediaSession" in navigator)) return;
-  try{ navigator.mediaSession.metadata = playing() ? new MediaMetadata({ title: nowTitle(), artist: "Ninho Sonoro" }) : null; }catch(e){}
+  try{ navigator.mediaSession.metadata = playing() ? new MediaMetadata({ title: nowTitle(), artist: "Canção de Acalanta" }) : null; }catch(e){}
 }
 
 // Abas

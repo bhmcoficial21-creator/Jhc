@@ -1,5 +1,5 @@
 // Guarda o app no celular para funcionar sem internet (ex.: no quarto do bebê sem Wi-Fi).
-const CACHE = "ninho-sonoro-v1";
+const CACHE = "acalanta-v1";
 const FILES = ["./", "index.html", "manifest.webmanifest", "icon.svg"];
 
 self.addEventListener("install", e => {

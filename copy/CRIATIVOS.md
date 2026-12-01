@@ -14,7 +14,7 @@ Texto na tela: **"Se você já viveu essa hora, para aqui."**
 - Texto: "Sons que imitam a barriga da mãe + passo a passo na tela."
 - O celular é colocado longe, com a tela preta (Modo Noite). Texto: "E na hora de dormir: **sem tela**."
 
-**CTA (20–25s):** "Ninho Sonoro. R$ 19,90, pagamento único. Link na bio."
+**CTA (20–25s):** "Canção de Acalanta. R$ 19,90, pagamento único. Link na bio."
 
 ---
 
@@ -25,7 +25,7 @@ Texto na tela: **"Se você já viveu essa hora, para aqui."**
 - "Um quarto em silêncio é estranho para ele."
 - Mostrar a aba **Sons**: útero, coração, shhh, secador.
 - "Juntei todos num app, com timer que desliga devagar."
-**CTA:** "Ninho Sonoro, link na bio."
+**CTA:** "Canção de Acalanta, link na bio."
 
 ---
 
@@ -35,7 +35,7 @@ Texto na tela: **"Se você já viveu essa hora, para aqui."**
 - Tela do **Respira, mãe/pai** (a bola de luz crescendo e diminuindo).
 - "O bebê sente o seu coração. Por isso o app começa por você."
 - "E se você estiver no limite, ele te diz: tudo bem colocar o bebê no berço e respirar 5 minutos fora do quarto."
-**CTA:** "Ninho Sonoro. Para os pais também."
+**CTA:** "Canção de Acalanta. Para os pais também."
 
 ---
 
@@ -46,21 +46,21 @@ Texto na tela: **"Se você já viveu essa hora, para aqui."**
 2. Tela acesa no quarto ❌
 3. Não desliga sozinho ❌
 → "Agora: som sem anúncio, tela preta, timer que vai abaixando." ✅
-**CTA:** "Ninho Sonoro, R$ 19,90."
+**CTA:** "Canção de Acalanta, R$ 19,90."
 
 ---
 
 ## Criativo 5: canção com o nome (para a oferta da canção personalizada)
 **Gancho:** "Imagina uma canção de ninar com o nome do seu bebê."
 **Corpo:** prévia de 10s da canção (quando estiver gravada), com o nome aparecendo na tela, e o bebê dormindo no berço com a tela do celular longe e apagada.
-**CTA:** "Vem junto com o Ninho Sonoro."
+**CTA:** "Vem junto com a Canção de Acalanta."
 
 ---
 
 ## Textos para a legenda do anúncio (testar A/B)
-- **A:** "Seu bebê chora e você já tentou de tudo? O Ninho Sonoro tem um botão SOS que toca o som certo e mostra o que fazer, passo a passo. R$ 19,90, pagamento único. 👶🌙"
+- **A:** "Seu bebê chora e você já tentou de tudo? A Canção de Acalanta tem um botão SOS que toca o som certo e mostra o que fazer, passo a passo. R$ 19,90, pagamento único. 👶🌙"
 - **B:** "Sons do útero, shhh, ruído branco e canções de ninar num app só. Sem anúncio, sem tela na hora de dormir e funcionando sem internet. Para as noites difíceis. 🌙"
-- **C:** "Feito para as 3 da manhã. 💛 Ninho Sonoro: o app que ajuda a acalmar o seu bebê e você também."
+- **C:** "Feito para as 3 da manhã. 💛 Canção de Acalanta: o app que ajuda a acalmar o seu bebê e você também."
 
 ## Público para começar
 - Mulheres e homens de 20 a 40 anos, Brasil

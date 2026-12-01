@@ -23,7 +23,7 @@ Anúncio (Reels/Stories)
 
 ## Upsell: Guia do Sono por Idade + Plano de 7 noites
 **Página:** "Espera! Seu pedido está quase pronto."
-**Texto:** "O Ninho Sonoro acalma na hora. O Plano de 7 noites ajuda a criar o hábito: uma pequena mudança por noite, do ritual da tarde até a última mamada, para o bebê aprender a hora de dormir. Sem método de deixar chorar."
+**Texto:** "A Canção de Acalanta acalma na hora. O Plano de 7 noites ajuda a criar o hábito: uma pequena mudança por noite, do ritual da tarde até a última mamada, para o bebê aprender a hora de dormir. Sem método de deixar chorar."
 **Preço:** R$ 37 (só nesta página).
 
 ## Downsell
@@ -32,7 +32,7 @@ Anúncio (Reels/Stories)
 ---
 
 ## E-mail de acesso (enviado pela plataforma logo após a compra)
-**Assunto:** Seu Ninho Sonoro chegou 🌙 (abra no celular)
+**Assunto:** Sua Canção de Acalanta chegou 🌙 (abra no celular)
 
 > Oi! Que bom ter você aqui.
 >
@@ -48,14 +48,14 @@ Anúncio (Reels/Stories)
 >
 > Qualquer dúvida, é só responder este e-mail.
 > Boas noites para vocês. 💛
-> Equipe Ninho Sonoro
+> Equipe Canção de Acalanta
 
 ## Mensagem de WhatsApp (se tiver automação)
-> Oi, [Nome]! Seu Ninho Sonoro está liberado 🌙 Acesse pelo celular: [LINK]. Dica: salve na tela inicial para abrir rápido na hora do choro.
+> Oi, [Nome]! Sua Canção de Acalanta está liberada 🌙 Acesse pelo celular: [LINK]. Dica: salve na tela inicial para abrir rápido na hora do choro.
 
 ## E-mail do dia seguinte (pedir depoimento)
 **Assunto:** Como foi a noite?
-> Oi! Você usou o Ninho Sonoro ontem? Me conta numa frase como foi. Se puder, mande um áudio ou print. Com a sua permissão, isso ajuda outros pais que estão passando pelo mesmo. 💛
+> Oi! Você usou a Canção de Acalanta ontem? Me conta numa frase como foi. Se puder, mande um áudio ou print. Com a sua permissão, isso ajuda outros pais que estão passando pelo mesmo. 💛
 
 ---
 

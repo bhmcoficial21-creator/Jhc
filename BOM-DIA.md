@@ -26,7 +26,7 @@
 | `previa/` | Prints das telas |
 
 ## Decisões que tomei (pode mudar tudo)
-- **Nome de trabalho:** Ninho Sonoro. Ainda não conferi domínio, Instagram nem INPI.
+- **Nome escolhido (02/12):** Canção de Acalanta. Não achei nenhum produto com esse nome. Falta conferir INPI, domínio e Instagram.
 - **Preço:** R$ 19,90, que é a âncora mais comum do nicho na Hotmart.
 - **Cores:** azul de madrugada com a luz quente da lua. O app é escuro porque é usado de noite, e a página "amanhece" do escuro para o claro.
 - **Diferencial principal:** botão SOS com som e passo a passo + Modo Noite **sem tela** + cuidado com os pais. Nenhum concorrente junta esses três.
