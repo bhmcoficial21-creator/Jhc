@@ -29,6 +29,14 @@ O produto agora tem **dois lados**: acalmar/dormir (noite) e brincar/estimular (
 | **Acalanto Mágico** | Chama a atenção no anúncio | "Mágico" pode soar promessa exagerada |
 | **Ninho Sonoro** (atual) | Já está pronto no protótipo | Não tem "acalanto" |
 
+### Nomes sugeridos por você (lista em andamento)
+| Nome | Análise rápida |
+|---|---|
+| **Nana** | Curto, todo brasileiro reconhece ("nana neném"). Mas é muito usado: já existem o *Nana Bebé* (Hotmart, em espanhol) e o app *Nanafy*. Sozinho é genérico e difícil de registrar, então precisa de uma segunda palavra |
+| **Canção de "chante"** | A confirmar: você quis dizer **Canção de Acalanto**? Ou *chante*, do francês ("canta")? |
+
+**Combinações com "Nana":** *Nana & Acalanto* · *Hora da Nana* · *Naninha* (a palavra que muitas famílias usam para o paninho de apego do bebê, muito afetiva; conferir registro) · *Nana Colo*
+
 **Minha recomendação:** **Meu Acalanto**, com a frase *"Brincar de dia. Acalmar na hora do choro. Dormir de noite."* Também gosto de **Acalantinho** se você quiser uma marca mais fofa para o Instagram.
 
 ---
