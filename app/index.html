@@ -1,0 +1,860 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ninho Sonoro</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="theme-color" content="#0E1828">
+<meta name="description" content="Sons, canções e passo a passo para acalmar o bebê. Modo Noite sem tela.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Nunito:wght@400;600;700;800&display=swap">
+<style>
+/* Layout: app de uma tela, feito para o celular à noite. Cabeçalho, conteúdo rolável, mini-player e barra de abas embaixo.
+   Tema escuro de propósito: o app é usado no escuro, com o bebê no colo. */
+:root{
+  --night:#0E1828;      /* fundo: azul de madrugada */
+  --deep:#16233A;       /* superfícies */
+  --deeper:#0A121F;
+  --line:#26385A;
+  --text:#EAF0F7;
+  --muted:#9AAAC0;
+  --moon:#F5C98A;       /* destaque: luz da lua, quente */
+  --moon-ink:#3A2A12;
+  --sos:#F2877A;        /* coral do botão SOS */
+  --sos-ink:#3B1410;
+  --sage:#9CCBA6;       /* confirmação/segurança */
+  --warn:#F6D27A;
+  --f-display:"Bricolage Grotesque", "Trebuchet MS", system-ui, sans-serif;
+  --f-body:"Nunito", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --r:18px;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--night);color:var(--text);font-family:var(--f-body);font-size:16px;line-height:1.45;-webkit-tap-highlight-color:transparent;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--moon);outline-offset:2px}
+h1,h2,h3{font-family:var(--f-display);font-weight:700;margin:0;text-wrap:balance;letter-spacing:-.01em}
+p{margin:0}
+.app{height:100%;display:flex;flex-direction:column;max-width:560px;margin:0 auto;position:relative}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px))}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--f-display);font-weight:700;font-size:1.1rem}
+.brand svg{width:30px;height:30px}
+.iconbtn{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--deep);border:1px solid var(--line)}
+.iconbtn svg{width:20px;height:20px}
+main{flex:1;overflow-y:auto;padding:4px max(16px,env(safe-area-inset-right,0px)) 24px max(16px,env(safe-area-inset-left,0px));-webkit-overflow-scrolling:touch}
+.view{display:flex;flex-direction:column;gap:18px}
+.label{font-size:.72rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.muted{color:var(--muted)}
+.small{font-size:.86rem}
+
+/* Início */
+.hello h1{font-size:1.65rem;line-height:1.15}
+.hello p{color:var(--muted);margin-top:4px}
+.sos{display:flex;align-items:center;gap:16px;width:100%;text-align:left;padding:20px;border-radius:24px;background:var(--sos);color:var(--sos-ink);box-shadow:0 10px 30px -12px rgba(242,135,122,.55);position:relative;overflow:hidden}
+.sos .pulse{flex:none;width:58px;height:58px;border-radius:50%;background:var(--sos-ink);display:grid;place-items:center;position:relative}
+.sos .pulse::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid var(--sos-ink);opacity:.35;animation:ring 2.4s ease-out infinite}
+.sos .pulse svg{width:28px;height:28px;color:var(--sos)}
+.sos strong{display:block;font-family:var(--f-display);font-size:1.35rem;line-height:1.1}
+.sos span{font-weight:700;font-size:.92rem;opacity:.85}
+@keyframes ring{0%{transform:scale(.9);opacity:.5}100%{transform:scale(1.35);opacity:0}}
+.quick{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{display:flex;flex-direction:column;gap:10px;align-items:flex-start;text-align:left;padding:16px;border-radius:var(--r);background:var(--deep);border:1px solid var(--line);min-height:112px}
+.tile svg{width:26px;height:26px;color:var(--moon)}
+.tile b{font-size:1rem;line-height:1.2}
+.tile small{color:var(--muted);font-size:.8rem;line-height:1.3}
+.tile.wide{grid-column:1/-1;flex-direction:row;align-items:center;min-height:0}
+.tile.wide div{display:flex;flex-direction:column;gap:2px}
+.namebox{display:flex;gap:8px;padding:14px;border-radius:var(--r);border:1px dashed var(--line);align-items:center;flex-wrap:wrap}
+.namebox label{flex:1 1 100%;font-weight:700;font-size:.92rem}
+.namebox input{flex:1;min-width:0;background:var(--deeper);border:1px solid var(--line);border-radius:12px;padding:10px 12px;color:var(--text);font:inherit}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 18px;border-radius:999px;background:var(--moon);color:var(--moon-ink);font-weight:800}
+.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
+.btn.block{width:100%}
+.tip{padding:14px 16px;border-radius:var(--r);background:linear-gradient(0deg,rgba(156,203,166,.08),rgba(156,203,166,.08)),var(--night);border:1px solid rgba(156,203,166,.35);font-size:.9rem}
+.tip b{color:var(--sage)}
+
+/* Listas de sons e canções */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.card{position:relative;display:flex;flex-direction:column;gap:6px;text-align:left;padding:16px;border-radius:var(--r);background:var(--deep);border:1px solid var(--line);min-height:104px;transition:border-color .2s,background .2s}
+.card .ic{width:34px;height:34px;border-radius:12px;display:grid;place-items:center;background:var(--deeper);color:var(--moon)}
+.card .ic svg{width:20px;height:20px}
+.card b{font-size:.98rem;line-height:1.2}
+.card small{color:var(--muted);font-size:.78rem;line-height:1.3}
+.card[aria-pressed="true"]{border-color:var(--moon);background:linear-gradient(0deg,rgba(245,201,138,.10),rgba(245,201,138,.10)),var(--deep)}
+.card[aria-pressed="true"] .ic{background:var(--moon);color:var(--moon-ink)}
+.card .eq{position:absolute;top:16px;right:14px;display:none;gap:2px;align-items:flex-end;height:14px}
+.card[aria-pressed="true"] .eq{display:flex}
+.eq i{width:3px;background:var(--moon);border-radius:2px;animation:eq 1.2s ease-in-out infinite}
+.eq i:nth-child(2){animation-delay:.2s}.eq i:nth-child(3){animation-delay:.4s}
+@keyframes eq{0%,100%{height:4px}50%{height:14px}}
+.song{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:14px;border-radius:var(--r);background:var(--deep);border:1px solid var(--line)}
+.song .cover{flex:none;width:52px;height:52px;border-radius:14px;display:grid;place-items:center;font-family:var(--f-display);font-weight:700;font-size:1.3rem;color:var(--moon-ink)}
+.song .meta{flex:1;min-width:0}
+.song .meta b{display:block}
+.song .meta small{color:var(--muted);font-size:.82rem}
+.song .play{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--deeper);color:var(--moon)}
+.song .play svg{width:18px;height:18px}
+.song[aria-pressed="true"]{border-color:var(--moon)}
+.song[aria-pressed="true"] .play{background:var(--moon);color:var(--moon-ink)}
+.song.locked{border-style:dashed;opacity:.95}
+.pill{display:inline-block;padding:3px 9px;border-radius:999px;font-size:.7rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;background:var(--deeper);color:var(--moon);border:1px solid var(--line)}
+.stack{display:flex;flex-direction:column;gap:10px}
+.seg{display:flex;gap:6px;padding:4px;border-radius:999px;background:var(--deep);border:1px solid var(--line)}
+.seg button{flex:1;padding:9px 6px;border-radius:999px;font-weight:700;font-size:.88rem;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--moon);color:var(--moon-ink)}
+
+/* Rotina */
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fact{padding:14px;border-radius:var(--r);background:var(--deep);border:1px solid var(--line)}
+.fact b{display:block;font-family:var(--f-display);font-size:1.35rem;color:var(--moon);font-variant-numeric:tabular-nums}
+.fact small{color:var(--muted);font-size:.8rem}
+.check{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:14px;background:var(--deep);border:1px solid var(--line);text-align:left;width:100%}
+.check .box{flex:none;width:24px;height:24px;border-radius:8px;border:2px solid var(--line);display:grid;place-items:center;margin-top:1px}
+.check .box svg{width:14px;height:14px;opacity:0}
+.check[aria-checked="true"] .box{background:var(--sage);border-color:var(--sage);color:#10301a}
+.check[aria-checked="true"] .box svg{opacity:1}
+.check[aria-checked="true"] .t{color:var(--muted);text-decoration:line-through}
+.check small{display:block;color:var(--muted);font-size:.8rem}
+.safe{padding:16px;border-radius:var(--r);border:1px solid var(--line);background:var(--deeper)}
+.safe ul{margin:8px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:.92rem}
+
+/* Mini-player */
+.player{display:flex;align-items:center;gap:12px;margin:0 max(12px,env(safe-area-inset-right,0px)) 8px max(12px,env(safe-area-inset-left,0px));padding:10px 10px 10px 14px;border-radius:20px;background:var(--deep);border:1px solid var(--line);box-shadow:0 -6px 24px rgba(0,0,0,.35)}
+.player .now{flex:1;min-width:0}
+.player .now b{display:block;font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.player .now small{color:var(--muted);font-size:.78rem;font-variant-numeric:tabular-nums}
+.player .iconbtn{width:40px;height:40px}
+.player .iconbtn.on{background:var(--moon);color:var(--moon-ink);border-color:var(--moon)}
+.vol{display:flex;align-items:center;gap:8px;width:92px}
+.vol input{width:100%;accent-color:var(--moon)}
+
+/* Abas */
+nav.tabs{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--line);background:var(--deeper);padding:6px max(6px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(6px,env(safe-area-inset-left,0px))}
+nav.tabs button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px;font-size:.7rem;font-weight:700;color:var(--muted);border-radius:12px}
+nav.tabs svg{width:22px;height:22px}
+nav.tabs button[aria-current="page"]{color:var(--moon)}
+
+/* Camadas em tela cheia */
+.sheet{position:fixed;inset:0;z-index:50;background:var(--night);display:flex;flex-direction:column;padding:calc(14px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.sheet-in{max-width:520px;width:100%;margin:0 auto;flex:1;display:flex;flex-direction:column;gap:16px;min-height:0}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.sheet-body{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:16px;min-height:0}
+.steps{display:flex;gap:6px}
+.steps i{flex:1;height:5px;border-radius:3px;background:var(--line)}
+.steps i.done{background:var(--sos)}
+.step-n{color:var(--sos);font-weight:800;font-size:.8rem;letter-spacing:.1em;text-transform:uppercase}
+.step h2{font-size:1.7rem;line-height:1.15;margin-top:6px}
+.step p{margin-top:10px;font-size:1.05rem}
+.step ul{margin:12px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:8px;font-size:1rem}
+.alert{padding:14px 16px;border-radius:var(--r);background:rgba(246,210,122,.08);border:1px solid rgba(246,210,122,.45);font-size:.92rem}
+.alert b{color:var(--warn)}
+.sheet-foot{display:flex;gap:10px}
+.sheet-foot .btn{flex:1;padding:16px}
+.btn.sos-btn{background:var(--sos);color:var(--sos-ink)}
+.soundchips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:9px 14px;border-radius:999px;border:1px solid var(--line);background:var(--deep);font-weight:700;font-size:.9rem}
+.chip[aria-pressed="true"]{background:var(--moon);color:var(--moon-ink);border-color:var(--moon)}
+
+/* Respiração */
+.breath{flex:1;display:grid;place-items:center;min-height:260px}
+.orb{width:min(62vw,260px);aspect-ratio:1;max-width:100%;border-radius:50%;background:radial-gradient(circle at 40% 35%,#ffe3b8,var(--moon) 45%,#c9935a 100%);box-shadow:0 0 80px rgba(245,201,138,.35);transform:scale(.55);transition:transform 4s ease-in-out}
+.orb.in{transform:scale(1)}
+.orb.out{transform:scale(.55);transition-duration:6s}
+.breath-word{font-family:var(--f-display);font-size:1.8rem;text-align:center}
+
+/* Modo Noite */
+#night{background:#000;color:#6f6250;align-items:center;justify-content:center;text-align:center;user-select:none}
+#night .clock{font-family:var(--f-display);font-size:3.2rem;font-weight:500;color:#5a4f40;font-variant-numeric:tabular-nums}
+#night .n-info{margin-top:10px;font-size:.9rem;color:#4d4436}
+#night .n-hint{position:absolute;bottom:calc(24px + env(safe-area-inset-bottom,0px));left:0;right:0;font-size:.8rem;color:#3d362c}
+#night .moonglow{width:90px;height:90px;border-radius:50%;margin:0 auto 22px;background:radial-gradient(circle at 38% 38%,#3b3226,#1d1913 70%);box-shadow:0 0 50px rgba(120,95,60,.18)}
+
+/* Desenhos */
+#cine{padding:0;background:#000}
+#cine canvas{position:absolute;inset:0;width:100%;height:100%}
+#cine .cine-bar{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));display:flex;justify-content:space-between;gap:10px}
+#cine .cine-bar .iconbtn{background:rgba(0,0,0,.35);border-color:rgba(255,255,255,.15);color:#fff}
+.scene{display:flex;align-items:center;gap:14px;width:100%;padding:12px;border-radius:var(--r);background:var(--deep);border:1px solid var(--line);text-align:left}
+.scene canvas{flex:none;width:96px;height:72px;border-radius:12px;background:#000}
+.scene b{display:block}
+.scene small{color:var(--muted);font-size:.82rem}
+
+/* Modal simples */
+.modal{position:fixed;inset:0;z-index:80;display:grid;place-items:end center;background:rgba(5,9,16,.65);padding:16px max(16px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.modal-card{width:100%;max-width:520px;background:var(--deep);border:1px solid var(--line);border-radius:24px;padding:20px;display:flex;flex-direction:column;gap:12px}
+.modal-card h3{font-size:1.25rem}
+.timer-opts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.timer-opts button{padding:12px;border-radius:14px;background:var(--deeper);border:1px solid var(--line);font-weight:800}
+.timer-opts button[aria-pressed="true"]{background:var(--moon);color:var(--moon-ink);border-color:var(--moon)}
+.toast{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:90;background:var(--text);color:var(--night);padding:10px 16px;border-radius:999px;font-weight:700;font-size:.9rem;max-width:calc(100% - 32px);text-align:center}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand" aria-label="Ninho Sonoro">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="23" fill="#16233A"/><path d="M29.5 11a12 12 0 1 0 7.5 21.4A13 13 0 0 1 29.5 11z" fill="#F5C98A"/><path d="M9 33c4 4.5 9.5 7 15 7s11-2.5 15-7" fill="none" stroke="#9AAAC0" stroke-width="2.4" stroke-linecap="round"/><path d="M12 37c3.5 2.6 7.6 4 12 4s8.5-1.4 12-4" fill="none" stroke="#9AAAC0" stroke-width="2.4" stroke-linecap="round" opacity=".55"/></svg>
+      Ninho Sonoro
+    </div>
+    <button class="iconbtn" id="btnNight" aria-label="Abrir Modo Noite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+  </header>
+
+  <main id="main">
+    <!-- INÍCIO -->
+    <section class="view" data-view="inicio">
+      <div class="hello">
+        <h1 id="greet">Boa noite</h1>
+        <p id="greetSub">Respira. A gente faz isso junto.</p>
+      </div>
+
+      <button class="sos" id="btnSOS">
+        <div class="pulse"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-9.6-9.3C1 8.4 3 5 6.4 5c2 0 3.3 1 4.1 2.2h3C14.3 6 15.6 5 17.6 5 21 5 23 8.4 21.6 11.7 19.5 16.4 12 21 12 21z"/></svg></div>
+        <div><strong>Bebê chorando agora</strong><span>Toque e siga o passo a passo, com o som já tocando</span></div>
+      </button>
+
+      <div class="quick">
+        <button class="tile" data-go="dormir">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/><path d="M17 4h3l-3 3h3"/></svg>
+          <b>Hora de dormir</b><small>Canção + ruído suave e tela apagada</small>
+        </button>
+        <button class="tile" data-play-sound="shhh">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12h2M7 8v8M11 5v14M15 8v8M19 10v4"/></svg>
+          <b>Shhh contínuo</b><small>O som que os pais fazem, sem cansar</small>
+        </button>
+        <button class="tile" data-play-sound="utero">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.3-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.7-7 10-7 10z"/><path d="M8.5 11h2l1-2 1.5 4 1-2h1.5"/></svg>
+          <b>Som do útero</b><small>Batimento + o "chiado" de dentro da barriga</small>
+        </button>
+        <button class="tile" id="btnBreath">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="8.5" opacity=".5"/></svg>
+          <b>Respira, mãe/pai</b><small>2 minutos para você se acalmar primeiro</small>
+        </button>
+      </div>
+
+      <div class="namebox" id="nameBox">
+        <label for="babyName">Como é o nome do seu bebê?</label>
+        <input id="babyName" maxlength="24" placeholder="Ex.: Helena" autocomplete="off">
+        <button class="btn" id="saveName">Salvar</button>
+      </div>
+
+      <div class="tip"><b>Dica da noite:</b> <span id="tipText"></span></div>
+    </section>
+
+    <!-- SONS -->
+    <section class="view" data-view="sons" hidden>
+      <div><h2>Sons que acalmam</h2><p class="muted small" style="margin-top:4px">Toque para tocar. Dá para usar junto com uma canção.</p></div>
+      <div class="grid" id="soundGrid"></div>
+      <div class="safe">
+        <span class="label">Uso seguro</span>
+        <ul>
+          <li>Deixe o celular a cerca de <b>2 metros</b> do berço, nunca dentro dele.</li>
+          <li>Volume baixo, como uma conversa tranquila (até 50 dB onde está a cabeça do bebê).</li>
+          <li>Use o <b>timer</b>: o som desliga sozinho, devagar.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- CANÇÕES -->
+    <section class="view" data-view="cancoes" hidden>
+      <div><h2>Canções de ninar</h2><p class="muted small" style="margin-top:4px">Caixinha de música, bem devagar. Toca em repetição até o timer acabar.</p></div>
+      <div class="stack" id="songList"></div>
+      <div class="safe">
+        <span class="label">Prévia</span>
+        <p class="small" style="margin-top:6px">Esta prévia toca as versões instrumentais. As versões cantadas (Nana Neném, Boi da Cara Preta, Tutu Marambá...) entram na versão final.</p>
+      </div>
+    </section>
+
+    <!-- CALMA (desenhos) -->
+    <section class="view" data-view="calma" hidden>
+      <div><h2>Momento calmo</h2><p class="muted small" style="margin-top:4px">Animações lentas, com cores suaves e música baixinha.</p></div>
+      <div class="alert"><b>Para crianças a partir de 2 anos, por pouco tempo e com você junto.</b> A Sociedade Brasileira de Pediatria recomenda nenhuma tela antes dos 2 anos. Para o bebê dormir, use o <b>Modo Noite</b>, que é só áudio e tela apagada.</div>
+      <div class="stack" id="sceneList"></div>
+    </section>
+
+    <!-- ROTINA -->
+    <section class="view" data-view="rotina" hidden>
+      <div><h2>Rotina do soninho</h2><p class="muted small" style="margin-top:4px">Uma referência geral. Cada bebê tem o seu ritmo.</p></div>
+      <div class="seg" role="group" aria-label="Idade do bebê" id="ageSeg">
+        <button data-age="0" aria-pressed="true">0–3 meses</button>
+        <button data-age="1" aria-pressed="false">4–6 meses</button>
+        <button data-age="2" aria-pressed="false">7–12 meses</button>
+      </div>
+      <div class="facts" id="facts"></div>
+      <div class="stack">
+        <span class="label">Ritual de hoje à noite</span>
+        <div class="stack" id="ritual"></div>
+      </div>
+      <div class="safe">
+        <span class="label">Sono seguro</span>
+        <ul>
+          <li>Para dormir, sempre <b>de barriga para cima</b>, no berço.</li>
+          <li>Berço sem travesseiro, protetor, bicho de pelúcia ou cobertor solto.</li>
+          <li>Colo de lado ou de bruços é só para acalmar, com o bebê acordado e você olhando.</li>
+          <li>Nunca sacuda o bebê. Se você estiver no limite, coloque-o no berço e saia por alguns minutos.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <div class="player" id="player" hidden>
+    <button class="iconbtn on" id="pPlay" aria-label="Parar tudo"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></button>
+    <div class="now"><b id="pTitle">—</b><small id="pSub">Sem timer</small></div>
+    <button class="iconbtn" id="pTimer" aria-label="Timer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg></button>
+    <label class="vol" aria-label="Volume"><input type="range" id="vol" min="0" max="1" step="0.01"></label>
+  </div>
+
+  <nav class="tabs" aria-label="Seções">
+    <button data-tab="inicio" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/></svg>Início</button>
+    <button data-tab="sons"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12h2M7 8v8M11 5v14M15 8v8M19 10v4"/></svg>Sons</button>
+    <button data-tab="cancoes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>Canções</button>
+    <button data-tab="calma"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19a4.5 4.5 0 1 0-1.4-8.8A6 6 0 0 0 4.5 12 3.5 3.5 0 0 0 6 19z"/></svg>Calma</button>
+    <button data-tab="rotina"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4M16 3v4M4 11h16M9 15l2 2 4-4"/></svg>Rotina</button>
+  </nav>
+</div>
+
+<!-- SOS -->
+<div class="sheet" id="sosSheet" hidden>
+  <div class="sheet-in">
+    <div class="sheet-head">
+      <div class="steps" id="sosSteps" style="flex:1"></div>
+      <button class="iconbtn" id="sosClose" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="sheet-body step" id="sosBody"></div>
+    <div class="sheet-foot" id="sosFoot"></div>
+  </div>
+</div>
+
+<!-- Respira -->
+<div class="sheet" id="breathSheet" hidden>
+  <div class="sheet-in">
+    <div class="sheet-head"><span class="label">Respira, mãe/pai</span><button class="iconbtn" id="breathClose" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="breath"><div class="orb" id="orb"></div></div>
+    <div class="breath-word" id="breathWord">Inspira…</div>
+    <p class="muted" style="text-align:center" id="breathSub">Puxe o ar pelo nariz por 4 segundos e solte pela boca, devagar, por 6. Seu bebê sente seu corpo se acalmar.</p>
+    <p class="muted small" style="text-align:center;font-variant-numeric:tabular-nums" id="breathLeft">2:00</p>
+  </div>
+</div>
+
+<!-- Modo Noite -->
+<div class="sheet" id="night" hidden>
+  <div>
+    <div class="moonglow"></div>
+    <div class="clock" id="nClock">00:00</div>
+    <div class="n-info" id="nInfo">Tocando</div>
+  </div>
+  <div class="n-hint">Toque 3 vezes para sair</div>
+</div>
+
+<!-- Desenhos -->
+<div class="sheet" id="cine" hidden>
+  <canvas id="cineCanvas"></canvas>
+  <div class="cine-bar">
+    <button class="iconbtn" id="cineClose" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <button class="iconbtn" id="cineMute" aria-label="Música"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></button>
+  </div>
+</div>
+
+<div class="modal" id="modal" hidden><div class="modal-card" id="modalCard"></div></div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+(() => {
+"use strict";
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem("ns_"+k); return v == null ? d : JSON.parse(v); }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem("ns_"+k, JSON.stringify(v)); }catch(e){} }
+};
+const ICON = {
+  wave:'<path d="M3 12h2M7 8v8M11 5v14M15 8v8M19 10v4"/>',
+  heart:'<path d="M12 20s-7-4.3-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.7-7 10-7 10z"/>',
+  rain:'<path d="M17.5 15a4.5 4.5 0 1 0-1.4-8.8A6 6 0 0 0 4.5 8 3.5 3.5 0 0 0 6 15z"/><path d="M8 18l-1 3M12 18l-1 3M16 18l-1 3"/>',
+  sea:'<path d="M2 12c2 0 2-2 4-2s2 2 4 2 2-2 4-2 2 2 4 2 2-2 4-2M2 17c2 0 2-2 4-2s2 2 4 2 2-2 4-2 2 2 4 2 2-2 4-2"/>',
+  fan:'<circle cx="12" cy="12" r="2"/><path d="M12 10c0-4 1-7 4-7 2 0 2 3-1 5M14 12c4 0 7 1 7 4 0 2-3 2-5-1M12 14c0 4-1 7-4 7-2 0-2-3 1-5M10 12c-4 0-7-1-7-4 0-2 3-2 5 1"/>',
+  wind:'<path d="M3 8h11a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7"/>',
+  womb:'<circle cx="12" cy="12" r="8"/><path d="M8.5 12h2l1-2 1.5 4 1-2h1.5"/>',
+  shh:'<path d="M8 12h8M6 8c2-2 10-2 12 0M6 16c2 2 10 2 12 0"/>',
+  play:'<path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/>',
+  stop:'<rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" stroke="none"/>',
+  lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+  check:'<path d="M5 12l5 5 9-10" stroke-width="3"/>'
+};
+const daDo = n => (/a$/i.test(n) ? "da " : "do ") + n; // Helena → da Helena, Pedro → do Pedro
+const svg = (p, sw=2) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+
+/* ================= ÁUDIO ================= */
+let ctx = null, master = null, musicBus = null, reverbIn = null;
+const bufCache = {};
+function ensureCtx(){
+  if(!ctx){
+    const AC = window.AudioContext || window.webkitAudioContext;
+    ctx = new AC();
+    const comp = ctx.createDynamicsCompressor();
+    comp.threshold.value = -16; comp.ratio.value = 3;
+    master = ctx.createGain(); master.gain.value = curve(store.get("vol", 0.55));
+    master.connect(comp); comp.connect(ctx.destination);
+    // reverb para a caixinha de música
+    const conv = ctx.createConvolver(); conv.buffer = impulse(2.8, 2.6);
+    const wet = ctx.createGain(); wet.gain.value = 0.38;
+    reverbIn = ctx.createGain(); reverbIn.connect(conv); conv.connect(wet); wet.connect(master);
+  }
+  if(ctx.state === "suspended") ctx.resume();
+  return ctx;
+}
+const curve = v => Math.pow(v, 1.6); // volume mais natural ao ouvido
+function impulse(secs, decay){
+  const len = Math.floor(ctx.sampleRate*secs), b = ctx.createBuffer(2, len, ctx.sampleRate);
+  for(let c=0;c<2;c++){ const d=b.getChannelData(c); for(let i=0;i<len;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/len, decay); }
+  return b;
+}
+function noise(type){
+  if(bufCache[type]) return bufCache[type];
+  const sr = ctx.sampleRate, secs = 14, len = sr*secs, fade = Math.floor(sr*0.8);
+  const b = ctx.createBuffer(2, len, sr);
+  for(let c=0;c<2;c++){
+    const tmp = new Float32Array(len+fade);
+    let b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0,last=0;
+    for(let i=0;i<tmp.length;i++){
+      const w = Math.random()*2-1;
+      if(type==="white") tmp[i] = w*0.5;
+      else if(type==="pink"){
+        b0=0.99886*b0+w*0.0555179; b1=0.99332*b1+w*0.0750759; b2=0.96900*b2+w*0.1538520;
+        b3=0.86650*b3+w*0.3104856; b4=0.55000*b4+w*0.5329522; b5=-0.7616*b5-w*0.0168980;
+        tmp[i]=(b0+b1+b2+b3+b4+b5+b6+w*0.5362)*0.11; b6=w*0.115926;
+      } else { last=(last+0.02*w)/1.02; tmp[i]=last*3.5; }
+    }
+    const d = b.getChannelData(c);
+    for(let i=0;i<len;i++) d[i]=tmp[i];
+    for(let i=0;i<fade;i++){ const k=i/fade; d[i]=tmp[i]*k + tmp[len+i]*(1-k); } // emenda sem estalo
+  }
+  return bufCache[type] = b;
+}
+function src(type, rate=1){ const s=ctx.createBufferSource(); s.buffer=noise(type); s.loop=true; s.playbackRate.value=rate; s.start(0, Math.random()*10); return s; }
+function filt(type, f, q){ const n=ctx.createBiquadFilter(); n.type=type; n.frequency.value=f; if(q!=null) n.Q.value=q; return n; }
+function gain(v){ const g=ctx.createGain(); g.gain.value=v; return g; }
+function chain(){ const a=arguments; for(let i=0;i<a.length-1;i++) a[i].connect(a[i+1]); return a[a.length-1]; }
+function lfo(param, rate, depth, base){ param.value=base; const o=ctx.createOscillator(); o.frequency.value=rate; const g=gain(depth); o.connect(g); g.connect(param); o.start(); return o; }
+function thump(t, v, out){
+  const o=ctx.createOscillator(), o2=ctx.createOscillator(), g=ctx.createGain(), lp=filt("lowpass", 260);
+  o.type="sine"; o2.type="triangle";
+  o.frequency.setValueAtTime(78,t); o.frequency.exponentialRampToValueAtTime(42,t+0.14);
+  o2.frequency.setValueAtTime(156,t); o2.frequency.exponentialRampToValueAtTime(84,t+0.12);
+  g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(v,t+0.018); g.gain.exponentialRampToValueAtTime(0.0001,t+0.22);
+  o.connect(g); o2.connect(g); g.connect(lp); lp.connect(out);
+  o.start(t); o2.start(t); o.stop(t+0.25); o2.stop(t+0.25);
+}
+function heartbeat(out, bpm, vol){
+  let next = ctx.currentTime + 0.15;
+  const id = setInterval(() => { while(next < ctx.currentTime + 0.4){ thump(next, 0.9*vol, out); thump(next+0.3, 0.55*vol, out); next += 60/bpm; } }, 100);
+  return () => clearInterval(id);
+}
+// Cada som recebe a saída do canal e devolve uma função que para tudo.
+function stopper(nodes, extra){ return () => { nodes.forEach(n => { try{ n.stop(); }catch(e){} }); if(extra) extra.forEach(f => f()); }; }
+const SOUNDS = [
+  { id:"shhh", name:"Shhh", desc:"Ritmo de quem faz shhh no ouvido", icon:ICON.shh, build(out){
+      const s=src("pink"); const g=gain(0); chain(s, filt("highpass",1500), filt("lowpass",6500), g, out);
+      const o=lfo(g.gain, 0.42, 0.42, 0.55); return stopper([s,o]); } },
+  { id:"branco", name:"Ruído branco", desc:"Chiado constante, tipo TV fora do ar", icon:ICON.wave, build(out){
+      const s=src("white"); chain(s, filt("lowpass",8000), gain(0.42), out); return stopper([s]); } },
+  { id:"rosa", name:"Ruído rosa", desc:"Mais macio que o branco", icon:ICON.wave, build(out){
+      const s=src("pink"); chain(s, gain(0.75), out); return stopper([s]); } },
+  { id:"marrom", name:"Ruído marrom", desc:"Grave e profundo, como um avião", icon:ICON.wave, build(out){
+      const s=src("brown"); chain(s, filt("lowpass",900), gain(0.9), out); return stopper([s]); } },
+  { id:"utero", name:"Útero", desc:"Batimento da mãe e chiado de dentro", icon:ICON.womb, build(out){
+      const s=src("brown"); const g=gain(0); chain(s, filt("lowpass",420), g, out); const o=lfo(g.gain,0.18,0.12,0.85);
+      const hb=gain(0.9); hb.connect(out); const stopHb=heartbeat(hb, 72, 1); return stopper([s,o],[stopHb]); } },
+  { id:"coracao", name:"Coração", desc:"Batida calma, 66 por minuto", icon:ICON.heart, build(out){
+      const hb=gain(1.1); hb.connect(out); const st=heartbeat(hb, 66, 1); return stopper([],[st]); } },
+  { id:"chuva", name:"Chuva", desc:"Chuva fina no telhado", icon:ICON.rain, build(out){
+      const s=src("pink"); const g=gain(0); chain(s, filt("highpass",450), filt("lowpass",7000), g, out); const o=lfo(g.gain,0.06,0.08,0.6);
+      const s2=src("white"); const g2=gain(0); chain(s2, filt("bandpass",3200,0.7), g2, out); const o2=lfo(g2.gain,0.11,0.04,0.08);
+      return stopper([s,o,s2,o2]); } },
+  { id:"mar", name:"Mar", desc:"Ondas indo e voltando", icon:ICON.sea, build(out){
+      const s=src("brown"); const g=gain(0); chain(s, filt("lowpass",1000), g, out); const o=lfo(g.gain,0.085,0.45,0.55);
+      const s2=src("pink"); const g2=gain(0); chain(s2, filt("highpass",1200), g2, out); const o2=lfo(g2.gain,0.085,0.12,0.13);
+      return stopper([s,o,s2,o2]); } },
+  { id:"secador", name:"Secador", desc:"O clássico que faz bebê dormir", icon:ICON.wind, build(out){
+      const s=src("white"); chain(s, filt("bandpass",1300,0.55), gain(0.9), out);
+      const s2=src("brown"); chain(s2, filt("lowpass",500), gain(0.5), out);
+      const h=ctx.createOscillator(); h.frequency.value=118; h.type="sawtooth"; chain(h, filt("lowpass",400), gain(0.012), out); h.start();
+      return stopper([s,s2,h]); } },
+  { id:"ventilador", name:"Ventilador", desc:"Vento suave e constante", icon:ICON.fan, build(out){
+      const s=src("brown"); chain(s, filt("lowpass",650), gain(0.7), out);
+      const s2=src("pink"); const g=gain(0); chain(s2, filt("lowpass",2600), g, out); const o=lfo(g.gain,0.9,0.03,0.22);
+      return stopper([s,s2,o]); } }
+];
+
+/* Canções: notas em MIDI e duração em tempos. */
+const N = n => { const m = n.match(/^([A-G])(#|b)?(\d)$/); const base={C:0,D:2,E:4,F:5,G:7,A:9,B:11}[m[1]]; return 12*(+m[3]+1)+base+(m[2]==="#"?1:m[2]==="b"?-1:0); };
+const seq = s => s.trim().split(/\s+/).map(t => { const [n,d]=t.split(":"); return [n==="-"?null:N(n), +d]; });
+const SONGS = [
+  { id:"brahms", title:"Canção de Ninar de Brahms", sub:"Clássica · 1868", color:"#F5C98A", tempo:66, pad:["F3","C4"], transpose:5,
+    notes: seq("E4:.5 E4:.5 G4:2 E4:.5 E4:.5 G4:2 E4:.5 G4:.5 C5:1 B4:1.5 A4:.5 A4:1 G4:1 D4:.5 E4:.5 F4:1 D4:1 D4:.5 E4:.5 F4:2 D4:.5 F4:.5 B4:.5 A4:.5 G4:1 B4:1 C5:2 C4:.5 C4:.5 C5:2 A4:.5 F4:.5 G4:2 E4:.5 C4:.5 F4:1 G4:1 A4:1 G4:2 C4:.5 C4:.5 C5:2 A4:.5 F4:.5 G4:2 E4:.5 C4:.5 F4:1 E4:.5 D4:.5 C4:3") },
+  { id:"brilha", title:"Brilha, Brilha, Estrelinha", sub:"Tradicional", color:"#C9D8F2", tempo:62, pad:["C3","G3"], transpose:0,
+    notes: seq("C4:1 C4:1 G4:1 G4:1 A4:1 A4:1 G4:2 F4:1 F4:1 E4:1 E4:1 D4:1 D4:1 C4:2 G4:1 G4:1 F4:1 F4:1 E4:1 E4:1 D4:2 G4:1 G4:1 F4:1 F4:1 E4:1 E4:1 D4:2 C4:1 C4:1 G4:1 G4:1 A4:1 A4:1 G4:2 F4:1 F4:1 E4:1 E4:1 D4:1 D4:1 C4:3") },
+  { id:"algodao", title:"Lua de Algodão", sub:"Original Ninho Sonoro", color:"#B9E0C4", tempo:58, pad:["C3","G3"], transpose:2,
+    notes: seq("E4:2 D4:1 C4:2 D4:1 E4:3 G4:3 A4:2 G4:1 E4:2 D4:1 C4:6 D4:2 E4:1 G4:2 E4:1 D4:3 C4:3 D4:2 E4:1 D4:2 C4:1 A3:3 C4:3 E4:2 D4:1 C4:2 D4:1 E4:3 G4:3 A4:2 C5:1 A4:2 G4:1 E4:6 D4:2 E4:1 D4:2 C4:1 A3:3 G3:3 C4:6") },
+  { id:"estrelas", title:"Ninho de Estrelas", sub:"Original Ninho Sonoro", color:"#E6C3E0", tempo:56, pad:["F3","C4"], transpose:-2,
+    notes: seq("G4:2 E4:1 G4:2 A4:1 G4:3 E4:3 D4:2 E4:1 G4:2 E4:1 D4:6 C4:2 D4:1 E4:2 G4:1 A4:3 G4:3 E4:2 D4:1 C4:2 D4:1 C4:6 A4:2 G4:1 A4:2 C5:1 A4:3 G4:3 E4:2 G4:1 A4:2 G4:1 E4:6 D4:2 E4:1 G4:2 E4:1 D4:3 C4:3 D4:2 E4:1 D4:2 D4:1 C4:6") }
+];
+function boxNote(midi, t, dur, vol, out){
+  const f = 440*Math.pow(2,(midi-69)/12);
+  const parts = [[1,1],[2,0.28],[3,0.07],[4.16,0.05],[5.43,0.02]];
+  const g = ctx.createGain(); g.connect(out);
+  const tail = Math.max(1.6, dur*1.5);
+  g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+0.006); g.gain.exponentialRampToValueAtTime(0.0001,t+tail);
+  parts.forEach(([m,a]) => { const o=ctx.createOscillator(); o.type="sine"; o.frequency.value=f*m; const pg=gain(a); o.connect(pg); pg.connect(g); o.start(t); o.stop(t+tail+0.05); });
+}
+function playSong(out, id){
+  const song = SONGS.find(s => s.id === id);
+  const dry = gain(0.9); dry.connect(out);
+  const toRev = gain(1); toRev.connect(reverbIn);
+  const noteOut = gain(0.55); noteOut.connect(dry); noteOut.connect(toRev);
+  // tapete grave bem baixinho
+  const padNodes = [];
+  const padG = gain(0); padG.connect(out);
+  song.pad.forEach((n,i) => { const o=ctx.createOscillator(); o.type="sine"; o.frequency.value=440*Math.pow(2,(N(n)+song.transpose-69)/12); o.detune.value=i?4:-4; o.connect(padG); o.start(); padNodes.push(o); });
+  padG.gain.linearRampToValueAtTime(0.035, ctx.currentTime+3);
+  const beat = 60/song.tempo;
+  let idx = 0, next = ctx.currentTime + 0.2;
+  const id2 = setInterval(() => {
+    while(next < ctx.currentTime + 0.5){
+      if(idx >= song.notes.length){ idx = 0; next += beat*2; continue; }
+      const [m, d] = song.notes[idx];
+      if(m != null) boxNote(m + song.transpose, next, d*beat, 0.32, noteOut);
+      next += d*beat; idx++;
+    }
+  }, 120);
+  return () => { clearInterval(id2); padNodes.forEach(o => { try{o.stop();}catch(e){} }); };
+}
+
+/* Canais: um para som ambiente, outro para música. Os dois podem tocar juntos. */
+const ch = { som:{id:null}, musica:{id:null} };
+function play(kind, id){
+  ensureCtx();
+  if(ch[kind].id === id){ stop(kind); return; }
+  stop(kind, 0.5);
+  const g = gain(0); g.connect(master);
+  g.gain.setValueAtTime(0, ctx.currentTime); g.gain.linearRampToValueAtTime(1, ctx.currentTime + 2);
+  const end = kind === "som" ? SOUNDS.find(s => s.id === id).build(g) : playSong(g, id);
+  ch[kind] = { id, g, end };
+  if(!store.get("safeSeen", false) && kind === "som"){ store.set("safeSeen", true); toast("Deixe o celular a uns 2 metros do berço, com volume baixo."); }
+  if(!timer.end && store.get("autoTimer", true)) setTimer(45, true);
+  refresh();
+}
+function stop(kind, fade=1.2){
+  const c = ch[kind]; if(!c.id) return;
+  const t = ctx.currentTime;
+  c.g.gain.cancelScheduledValues(t); c.g.gain.setValueAtTime(c.g.gain.value, t); c.g.gain.linearRampToValueAtTime(0, t+fade);
+  setTimeout(() => { c.end(); c.g.disconnect(); }, fade*1000 + 120);
+  ch[kind] = { id:null };
+  if(!ch.som.id && !ch.musica.id) clearTimer();
+  refresh();
+}
+function stopAll(fade){ stop("som", fade); stop("musica", fade); }
+const playing = () => !!(ch.som.id || ch.musica.id);
+
+/* Timer com desligamento suave */
+const timer = { end:0, mins:0, id:null, fading:false };
+function setTimer(mins, silent){
+  clearInterval(timer.id); timer.fading=false;
+  if(master){ master.gain.cancelScheduledValues(ctx.currentTime); master.gain.setValueAtTime(curve(store.get("vol",0.55)), ctx.currentTime); }
+  if(!mins){ timer.end=0; timer.mins=0; refresh(); return; }
+  timer.mins = mins; timer.end = Date.now() + mins*60000;
+  timer.id = setInterval(tickTimer, 1000);
+  if(!silent) toast(`Desliga sozinho em ${mins} min`);
+  refresh();
+}
+function clearTimer(){ clearInterval(timer.id); timer.end=0; timer.mins=0; timer.fading=false; if(master){ master.gain.cancelScheduledValues(ctx.currentTime); master.gain.setValueAtTime(curve(store.get("vol",0.55)), ctx.currentTime); } }
+function tickTimer(){
+  const left = timer.end - Date.now();
+  if(left <= 60000 && !timer.fading && master){ timer.fading = true; master.gain.setValueAtTime(master.gain.value, ctx.currentTime); master.gain.linearRampToValueAtTime(0.0001, ctx.currentTime + Math.max(1,left/1000)); }
+  if(left <= 0){ stopAll(0.2); setTimeout(clearTimer, 400); if(!$("#night").hidden) $("#nInfo").textContent = "Som desligado. Boa noite."; }
+  refreshTime();
+}
+const fmt = ms => { const s=Math.max(0,Math.round(ms/1000)); return `${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`; };
+
+/* ================= INTERFACE ================= */
+function toast(msg){ const t=$("#toast"); t.textContent=msg; t.hidden=false; clearTimeout(toast.id); toast.id=setTimeout(()=>t.hidden=true, 3200); }
+function nowTitle(){
+  const s = ch.som.id && SOUNDS.find(x=>x.id===ch.som.id).name;
+  const m = ch.musica.id && SONGS.find(x=>x.id===ch.musica.id).title;
+  return [m, s].filter(Boolean).join(" + ");
+}
+function refreshTime(){
+  $("#pSub").textContent = timer.end ? `Desliga em ${fmt(timer.end-Date.now())}` : "Sem timer";
+  if(!$("#night").hidden) $("#nInfo").textContent = playing() ? (nowTitle() + (timer.end ? ` · ${fmt(timer.end-Date.now())}` : "")) : $("#nInfo").textContent;
+}
+function refresh(){
+  $$("[data-sound]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.sound === ch.som.id)));
+  $$("[data-song]").forEach(b => { const on = b.dataset.song === ch.musica.id; b.setAttribute("aria-pressed", String(on)); const p=b.querySelector(".play"); if(p) p.innerHTML = svg(on?ICON.stop:ICON.play); });
+  $$("[data-sos-sound]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.sosSound === ch.som.id)));
+  $("#player").hidden = !playing();
+  $("#pTitle").textContent = nowTitle() || "—";
+  $("#pTimer").classList.toggle("on", !!timer.end);
+  refreshTime();
+  updateMediaSession();
+}
+function updateMediaSession(){
+  if(!("mediaSession" in navigator)) return;
+  try{ navigator.mediaSession.metadata = playing() ? new MediaMetadata({ title: nowTitle(), artist: "Ninho Sonoro" }) : null; }catch(e){}
+}
+
+// Abas
+function go(tab){
+  $$("[data-view]").forEach(v => v.hidden = v.dataset.view !== tab);
+  $$("[data-tab]").forEach(b => { if(b.dataset.tab === tab) b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current"); });
+  $("#main").scrollTop = 0;
+  if(tab === "calma") drawThumbs();
+  store.set("tab", tab);
+}
+$$("[data-tab]").forEach(b => b.addEventListener("click", () => go(b.dataset.tab)));
+
+// Saudação
+function greet(){
+  const h = new Date().getHours();
+  const part = h < 5 ? "Boa madrugada" : h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite";
+  const name = store.get("name", "");
+  $("#greet").textContent = name ? `${part}, família ${daDo(name)}` : part;
+  $("#greetSub").textContent = h < 5 || h >= 20 ? "Respira. A gente faz isso junto." : "Tudo pronto para a próxima soneca.";
+  $("#nameBox").hidden = !!name;
+  renderSongs();
+}
+$("#saveName").addEventListener("click", () => { const v=$("#babyName").value.trim(); if(!v) return; store.set("name", v.charAt(0).toUpperCase()+v.slice(1)); greet(); toast("Nome salvo"); });
+$("#babyName").addEventListener("keydown", e => { if(e.key==="Enter") $("#saveName").click(); });
+const TIPS = [
+  "o bebê ouvia um chiado forte o tempo todo dentro da barriga. Por isso o shhh e o ruído acalmam tanto.",
+  "o choro costuma ter um pico perto das 6–8 semanas e melhora entre o 3º e o 5º mês. Vai passar.",
+  "luz baixa e voz baixa 30 minutos antes de dormir avisam o corpo do bebê que a noite chegou.",
+  "se você estiver no limite, colocar o bebê no berço e respirar fora do quarto por 5 minutos também é cuidar.",
+  "fazer sempre a mesma sequência (banho, mamada, canção) ajuda o bebê a prever a hora de dormir."
+];
+$("#tipText").textContent = TIPS[new Date().getDate() % TIPS.length];
+
+// Sons
+$("#soundGrid").innerHTML = SOUNDS.map(s => `<button class="card" data-sound="${s.id}" aria-pressed="false"><span class="ic">${svg(s.icon)}</span><span class="eq"><i></i><i></i><i></i></span><b>${s.name}</b><small>${s.desc}</small></button>`).join("");
+$$("[data-sound]").forEach(b => b.addEventListener("click", () => play("som", b.dataset.sound)));
+$$("[data-play-sound]").forEach(b => b.addEventListener("click", () => { play("som", b.dataset.playSound); }));
+
+// Canções
+function renderSongs(){
+  const name = store.get("name", "") || "seu bebê";
+  $("#songList").innerHTML = SONGS.map(s => `<button class="song" data-song="${s.id}" aria-pressed="false"><span class="cover" style="background:${s.color}">${s.title.charAt(0)}</span><span class="meta"><b>${s.title}</b><small>${s.sub}</small></span><span class="play">${svg(ICON.play)}</span></button>`).join("") +
+    `<button class="song locked" id="customSong"><span class="cover" style="background:var(--deeper);color:var(--moon);border:1px dashed var(--line)">${svg(ICON.lock)}</span><span class="meta"><b>Canção ${store.get("name","") ? daDo(name) : "do seu bebê"}</b><small>Feita com o nome do seu bebê</small></span><span class="pill">Extra</span></button>`;
+  $$("[data-song]").forEach(b => b.addEventListener("click", () => play("musica", b.dataset.song)));
+  $("#customSong").addEventListener("click", () => modal(`<h3>Canção com o nome ${store.get("name","") ? daDo(store.get("name","")) : "do seu bebê"}</h3><p class="muted">Uma canção de ninar cantada, gravada com o nome do seu bebê. Fica aqui no app em até 24 horas.</p><p class="small muted">Prévia: aqui entra o link do order bump no checkout.</p><button class="btn block" data-close>Entendi</button>`));
+  refresh();
+}
+
+// Rotina
+const AGES = [
+  { sleep:"14–17 h", wake:"45–90 min", naps:"4–6 sonecas", night:"Acorda para mamar (é normal)" },
+  { sleep:"12–16 h", wake:"1h30–2h30", naps:"3–4 sonecas", night:"Começa a esticar a noite" },
+  { sleep:"12–16 h", wake:"2h–3h30", naps:"2–3 sonecas", night:"Pode ter regressões (dentes, saltos)" }
+];
+const RITUAL = [
+  ["Luz baixa em casa", "30 min antes de dormir"],
+  ["Banho morno ou troca tranquila", "Água morna relaxa"],
+  ["Mamada com pouca conversa", "Voz baixa, sem tela"],
+  ["Ruído suave ligado", "A uns 2 metros do berço"],
+  ["A mesma canção de sempre", "Repetir vira sinal de sono"],
+  ["No berço, de barriga para cima", "Sonolento, se possível"]
+];
+function renderAge(i){
+  const a = AGES[i];
+  $("#facts").innerHTML = `<div class="fact"><b>${a.sleep}</b><small>de sono em 24 horas</small></div><div class="fact"><b>${a.wake}</b><small>acordado entre sonecas</small></div><div class="fact"><b>${a.naps}</b><small>por dia</small></div><div class="fact"><b style="font-size:1rem;line-height:1.3">${a.night}</b><small>à noite</small></div>`;
+  $$("#ageSeg button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.age === i)));
+  store.set("age", i);
+}
+$$("#ageSeg button").forEach(b => b.addEventListener("click", () => renderAge(+b.dataset.age)));
+function renderRitual(){
+  const key = "ritual_" + new Date().toDateString();
+  const done = store.get(key, []);
+  $("#ritual").innerHTML = RITUAL.map(([t,s],i) => `<button class="check" role="checkbox" aria-checked="${done.includes(i)}" data-r="${i}"><span class="box">${svg(ICON.check)}</span><span><span class="t">${t}</span><small>${s}</small></span></button>`).join("");
+  $$("[data-r]").forEach(b => b.addEventListener("click", () => { const i=+b.dataset.r; const d=store.get(key,[]); const n=d.includes(i)?d.filter(x=>x!==i):d.concat(i); store.set(key,n); renderRitual(); }));
+}
+
+// Modal
+function modal(html){ $("#modalCard").innerHTML = html; $("#modal").hidden = false; $$("#modalCard [data-close]").forEach(b => b.addEventListener("click", closeModal)); }
+function closeModal(){ $("#modal").hidden = true; }
+$("#modal").addEventListener("click", e => { if(e.target.id === "modal") closeModal(); });
+$("#pTimer").addEventListener("click", () => {
+  const opts = [15,30,45,60,90,0];
+  modal(`<h3>Desligar sozinho</h3><p class="muted small">No último minuto o som vai abaixando devagar, para não acordar o bebê.</p><div class="timer-opts">${opts.map(m=>`<button data-m="${m}" aria-pressed="${timer.mins===m && (m!==0 || !timer.end)}">${m?m+" min":"Sem timer"}</button>`).join("")}</div>`);
+  $$("[data-m]").forEach(b => b.addEventListener("click", () => { setTimer(+b.dataset.m); closeModal(); }));
+});
+$("#pPlay").addEventListener("click", () => stopAll(1.5));
+$("#vol").value = store.get("vol", 0.55);
+$("#vol").addEventListener("input", e => { const v=+e.target.value; store.set("vol", v); if(master && !timer.fading){ master.gain.setTargetAtTime(curve(v), ctx.currentTime, 0.05); } });
+
+/* ================= SOS ================= */
+const SOS = [
+  { n:"Passo 1 de 5", h:"Primeiro, você.", body:`<p>Antes de qualquer coisa: <b>3 respirações</b>. Puxe o ar em 4 segundos e solte devagar. O bebê sente o seu coração e o seu corpo.</p><p class="muted">O choro não quer dizer que você está fazendo algo errado.</p>`, sound:null, next:"Já respirei" },
+  { n:"Passo 2 de 5", h:"Checagem rápida", body:`<ul><li>Fome? Quando mamou pela última vez?</li><li>Fralda suja ou molhada?</li><li>Frio ou calor? Sinta a nuca.</li><li>Precisa arrotar?</li><li>Roupa apertando, etiqueta ou fio de cabelo enrolado no dedinho?</li></ul><div class="alert" style="margin-top:14px"><b>Procure o pediatra ou um pronto-socorro se houver:</b> febre, choro fraco ou muito diferente do normal, vômitos, recusa a mamar ou bebê molinho.</div>`, sound:null, next:"Está tudo ok" },
+  { n:"Passo 3 de 5", h:"Shhh + colo", body:`<p>O shhh já está tocando. Segure o bebê <b>de lado ou de bruços no seu antebraço</b>, no colo e com você olhando, com o rostinho livre.</p><p>Comece com o som um pouco mais forte, com o celular a <b>um braço de distância</b> (nunca colado no ouvido), e abaixe conforme ele for se acalmando.</p>`, sound:"shhh", chips:true, next:"Próximo" },
+  { n:"Passo 4 de 5", h:"Balanço pequeno", body:`<p>Movimentos <b>curtos e ritmados</b>, como um tremidinho de 2 a 3 cm, sempre apoiando a cabeça e o pescoço. Andar devagar ou fazer agachamentos leves também ajuda.</p><div class="alert" style="margin-top:14px"><b>Nunca sacuda o bebê.</b> Se você estiver no limite, pule para o passo 5.</div>`, sound:"keep", chips:true, next:"Próximo" },
+  { n:"Passo 5 de 5", h:"Sucção e paciência", body:`<p>Ofereça o peito, a mamadeira ou a chupeta. Sugar acalma muito.</p><p><b>Ainda chorando?</b> Tudo bem. Muitos bebês choram bastante nos primeiros meses, com um pico perto das 6 a 8 semanas. Isso passa.</p><div class="alert" style="margin-top:14px"><b>Se você estiver no limite:</b> coloque o bebê de barriga para cima no berço, saia do quarto por 5 a 10 minutos e ligue para alguém de confiança. Isso também é cuidar.</div>`, sound:"keep", chips:true, next:"Ele acalmou" }
+];
+let sosI = 0;
+function openSOS(){ sosI = 0; $("#sosSheet").hidden = false; renderSOS(); requestWake(); }
+function renderSOS(){
+  const s = SOS[sosI];
+  $("#sosSteps").innerHTML = SOS.map((_,i) => `<i class="${i<=sosI?"done":""}"></i>`).join("");
+  const chips = s.chips ? `<div><span class="label">Trocar o som</span><div class="soundchips" style="margin-top:8px">${["shhh","utero","secador","branco","coracao"].map(id=>`<button class="chip" data-sos-sound="${id}" aria-pressed="false">${SOUNDS.find(x=>x.id===id).name}</button>`).join("")}</div></div>` : "";
+  $("#sosBody").innerHTML = `<div><div class="step-n">${s.n}</div><h2>${s.h}</h2>${s.body}</div>${chips}`;
+  $("#sosFoot").innerHTML = (sosI>0?`<button class="btn ghost" id="sosBack" style="flex:0 0 auto">Voltar</button>`:"") + `<button class="btn sos-btn" id="sosNext">${s.next}</button>`;
+  if(s.sound && s.sound !== "keep" && ch.som.id !== s.sound) play("som", s.sound);
+  if(s.sound === "keep" && !ch.som.id) play("som", "shhh");
+  $$("[data-sos-sound]").forEach(b => b.addEventListener("click", () => { if(ch.som.id !== b.dataset.sosSound) play("som", b.dataset.sosSound); }));
+  $("#sosNext").addEventListener("click", () => { if(sosI < SOS.length-1){ sosI++; renderSOS(); } else sosDone(); });
+  const back = $("#sosBack"); if(back) back.addEventListener("click", () => { sosI--; renderSOS(); });
+  $("#sosBody").scrollTop = 0;
+  refresh();
+}
+function sosDone(){
+  $("#sosSteps").innerHTML = SOS.map(() => `<i class="done"></i>`).join("");
+  $("#sosBody").innerHTML = `<div><div class="step-n" style="color:var(--sage)">Muito bem</div><h2>Você conseguiu.</h2><p>Agora vamos levar ele para o sono: uma canção bem baixinha junto com o som, e a tela apagada.</p></div>`;
+  $("#sosFoot").innerHTML = `<button class="btn ghost" id="sosEnd" style="flex:0 0 auto">Fechar</button><button class="btn" id="sosSleep">Ir para o Modo Noite</button>`;
+  $("#sosEnd").addEventListener("click", closeSOS);
+  $("#sosSleep").addEventListener("click", () => { closeSOS(); if(!ch.musica.id) play("musica","brahms"); openNight(); });
+}
+function closeSOS(){ $("#sosSheet").hidden = true; }
+$("#btnSOS").addEventListener("click", openSOS);
+$("#sosClose").addEventListener("click", closeSOS);
+
+/* ================= RESPIRA ================= */
+let br = null;
+function openBreath(){
+  $("#breathSheet").hidden = false; const total = 120000, start = Date.now(); let phase = 0;
+  const orb = $("#orb"), word = $("#breathWord");
+  const step = () => { phase = 1-phase; orb.className = "orb " + (phase ? "in" : "out"); word.textContent = phase ? "Inspira…" : "Solta devagar…"; br.t = setTimeout(step, phase ? 4000 : 6000); };
+  br = { t:null, i:setInterval(() => { const left = total-(Date.now()-start); $("#breathLeft").textContent = fmt(left); if(left<=0){ closeBreath(); toast("Pronto. Agora você está pronto para acalmar seu bebê."); } }, 500) };
+  requestAnimationFrame(step);
+}
+function closeBreath(){ if(br){ clearTimeout(br.t); clearInterval(br.i); } $("#breathSheet").hidden = true; $("#orb").className = "orb"; }
+$("#btnBreath").addEventListener("click", openBreath);
+$("#breathClose").addEventListener("click", closeBreath);
+
+/* ================= MODO NOITE ================= */
+let wake = null, nClock = null, taps = [];
+async function requestWake(){ try{ if("wakeLock" in navigator && !wake) { wake = await navigator.wakeLock.request("screen"); wake.addEventListener("release", () => wake = null); } }catch(e){} }
+function openNight(){
+  $("#night").hidden = false; requestWake();
+  const tick = () => { const d=new Date(); $("#nClock").textContent = `${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`; refreshTime(); };
+  tick(); nClock = setInterval(tick, 1000);
+  if(!playing()) $("#nInfo").textContent = "Nada tocando. Saia e escolha um som.";
+}
+function closeNight(){ $("#night").hidden = true; clearInterval(nClock); }
+$("#night").addEventListener("click", () => { const now=Date.now(); taps = taps.filter(t => now-t < 900).concat(now); if(taps.length >= 3){ taps=[]; closeNight(); } });
+$("#btnNight").addEventListener("click", openNight);
+$$('[data-go="dormir"]').forEach(b => b.addEventListener("click", () => {
+  ensureCtx();
+  if(ch.musica.id !== "algodao") play("musica", "algodao");
+  if(ch.som.id !== "rosa") play("som", "rosa");
+  openNight();
+}));
+
+/* ================= DESENHOS ================= */
+const SCENES = [
+  { id:"mobile", title:"Móbile do berço", sub:"Estrelas e lua girando bem devagar", song:"brahms" },
+  { id:"lua", title:"Céu de estrelas", sub:"Lua dormindo, estrelas piscando", song:"estrelas" },
+  { id:"mar", title:"Fundo do mar", sub:"Bolhas e águas-vivas flutuando", song:"algodao" },
+  { id:"nuvens", title:"Nuvens", sub:"Céu de fim de tarde, nuvens passando", song:"brilha" }
+];
+const rnd = (a,b) => a + Math.random()*(b-a);
+// Lua crescente: o círculo menos um círculo deslocado (sem apagar o fundo).
+function crescent(c, x, y, r, dx, dy){
+  c.save(); c.beginPath(); c.arc(x, y, r, 0, 6.2832); c.clip();
+  c.beginPath(); c.rect(x-r-2, y-r-2, 2*r+4, 2*r+4); c.arc(x+dx, y+dy, r*.92, 0, 6.2832, true); c.fill("evenodd");
+  c.restore();
+}
+function makeScene(id, w, h){
+  const st = { stars: Array.from({length:70},()=>({x:Math.random(),y:Math.random(),r:rnd(.6,1.8),p:Math.random()*6.28,s:rnd(.2,.6)})),
+    bubbles: Array.from({length:26},()=>({x:Math.random(),y:Math.random(),r:rnd(4,16),s:rnd(.008,.022),p:Math.random()*6.28})),
+    jelly: Array.from({length:4},(_,i)=>({x:.2+i*.2,y:rnd(.3,.8),s:rnd(.006,.012),c:["#F7B7C8","#B8E2F2","#E3C9F5","#FFE0B0"][i],p:Math.random()*6.28})),
+    clouds: Array.from({length:7},(_,i)=>({x:Math.random(),y:rnd(.12,.75),k:rnd(.6,1.3),s:rnd(.004,.01)})) };
+  return st;
+}
+function drawScene(c, id, t, st){
+  const w = c.canvas.width, h = c.canvas.height, u = Math.min(w,h)/100;
+  if(id === "lua" || id === "mobile"){
+    const g = c.createLinearGradient(0,0,0,h); g.addColorStop(0,"#0b1630"); g.addColorStop(1,"#1d2c4f"); c.fillStyle=g; c.fillRect(0,0,w,h);
+    st.stars.forEach(s => { const a = .35 + .35*Math.sin(t*s.s + s.p); c.fillStyle = `rgba(255,240,210,${a})`; c.beginPath(); c.arc(s.x*w, s.y*h, s.r*u*.35, 0, 6.28); c.fill(); });
+  }
+  if(id === "lua"){
+    const mx = w*.68 + Math.sin(t*.05)*u*3, my = h*.36 + Math.sin(t*.08)*u*2, r = 16*u;
+    const glow = c.createRadialGradient(mx,my,r*.5,mx,my,r*3); glow.addColorStop(0,"rgba(245,201,138,.25)"); glow.addColorStop(1,"rgba(245,201,138,0)"); c.fillStyle=glow; c.fillRect(0,0,w,h);
+    c.fillStyle="#F5D9A8"; crescent(c, mx, my, r, r*.5, -r*.28);
+    c.strokeStyle="#8a6a3e"; c.lineWidth=u*.7; c.lineCap="round"; c.beginPath(); c.arc(mx-r*.45,my+r*.05,r*.16,.2,2.9); c.stroke();
+    const zz = (t*.15)%3; c.fillStyle=`rgba(245,217,168,${.6-zz*.2})`; c.font=`700 ${6*u}px Nunito, sans-serif`; c.fillText("z", mx-r*.2+zz*u*4, my-r*1.1-zz*u*5);
+  }
+  if(id === "mobile"){
+    const cx = w/2, top = h*.08, rod = Math.min(w*.42, 40*u), ang = t*.12;
+    c.strokeStyle="rgba(255,255,255,.25)"; c.lineWidth=u*.5; c.beginPath(); c.moveTo(cx, 0); c.lineTo(cx, top); c.stroke();
+    const items = [["moon","#F5D9A8"],["star","#F7B7C8"],["cloud","#DDE7F7"],["star","#B9E0C4"],["moon","#E3C9F5"],["star","#FFE0B0"]];
+    const placed = items.map((it,i) => { const a = ang + i*6.283/items.length; return { it, a, x: cx + Math.cos(a)*rod, z: Math.sin(a), len: h*(.32 + .1*((i%3)/2)) }; }).sort((p,q)=>p.z-q.z);
+    c.strokeStyle="rgba(255,255,255,.35)"; c.beginPath(); c.ellipse(cx, top, rod, rod*.18, 0, 0, 6.28); c.stroke();
+    placed.forEach(p => {
+      const y0 = top + p.z*rod*.18, swing = Math.sin(t*.6 + p.a)*u*1.5, y = y0 + p.len, x = p.x + swing, sc = (1 + p.z*.18)*u, a = .65 + p.z*.3;
+      c.strokeStyle=`rgba(255,255,255,${.25*a})`; c.beginPath(); c.moveTo(p.x, y0); c.lineTo(x, y); c.stroke();
+      c.globalAlpha = a; c.fillStyle = p.it[1];
+      if(p.it[0]==="star"){ c.beginPath(); for(let k=0;k<10;k++){ const rr = k%2? 3.2*sc : 7.5*sc, aa = k*Math.PI/5 - Math.PI/2 + Math.sin(t*.3)*.2; c.lineTo(x+Math.cos(aa)*rr, y+Math.sin(aa)*rr); } c.closePath(); c.fill(); }
+      else if(p.it[0]==="moon"){ crescent(c, x, y, 7*sc, 3.8*sc, -2*sc); }
+      else { c.beginPath(); c.arc(x-4*sc,y,4.5*sc,0,6.28); c.arc(x+1*sc,y-2.5*sc,5.5*sc,0,6.28); c.arc(x+5.5*sc,y+.5*sc,4*sc,0,6.28); c.fill(); }
+      c.globalAlpha = 1;
+    });
+  }
+  if(id === "mar"){
+    const g = c.createLinearGradient(0,0,0,h); g.addColorStop(0,"#0f3b4d"); g.addColorStop(1,"#08202e"); c.fillStyle=g; c.fillRect(0,0,w,h);
+    for(let i=0;i<4;i++){ const x = (i*.3 + Math.sin(t*.05+i)*.05)*w; c.fillStyle="rgba(180,230,240,.05)"; c.beginPath(); c.moveTo(x,0); c.lineTo(x+w*.12,0); c.lineTo(x+w*.3,h); c.lineTo(x+w*.1,h); c.fill(); }
+    st.jelly.forEach(j => { j.y -= j.s*.03; if(j.y < -.15) j.y = 1.15; const x=(j.x+Math.sin(t*.1+j.p)*.04)*w, y=j.y*h, r=7*u, pulse=1+.08*Math.sin(t*1.1+j.p);
+      c.fillStyle=j.c+"cc"; c.beginPath(); c.ellipse(x,y,r*pulse,r*.75/pulse,0,Math.PI,0); c.fill();
+      c.strokeStyle=j.c+"88"; c.lineWidth=u*.6; for(let k=-2;k<=2;k++){ c.beginPath(); c.moveTo(x+k*r*.35,y); c.quadraticCurveTo(x+k*r*.35+Math.sin(t*1.2+k)*u*2, y+r*.9, x+k*r*.3, y+r*1.7); c.stroke(); } });
+    st.bubbles.forEach(b => { b.y -= b.s*.05; if(b.y < -.05){ b.y = 1.05; b.x=Math.random(); } const x=(b.x+Math.sin(t*.4+b.p)*.01)*w; c.strokeStyle="rgba(210,245,255,.45)"; c.lineWidth=u*.35; c.beginPath(); c.arc(x,b.y*h,b.r*u*.25,0,6.28); c.stroke(); });
+  }
+  if(id === "nuvens"){
+    const g = c.createLinearGradient(0,0,0,h); g.addColorStop(0,"#f6c7a8"); g.addColorStop(.6,"#e9b8c8"); g.addColorStop(1,"#a9a7d6"); c.fillStyle=g; c.fillRect(0,0,w,h);
+    const sy = h*.7 + Math.sin(t*.03)*u*2; c.fillStyle="rgba(255,236,200,.85)"; c.beginPath(); c.arc(w*.3, sy, 14*u, 0, 6.28); c.fill();
+    st.clouds.forEach(cl => { cl.x += cl.s*.01; if(cl.x > 1.25) cl.x = -.25; const x=cl.x*w, y=cl.y*h, k=cl.k*u*6; c.fillStyle="rgba(255,250,248,.82)"; c.beginPath(); c.arc(x-k*1.6,y,k,0,6.28); c.arc(x,y-k*.7,k*1.4,0,6.28); c.arc(x+k*1.7,y,k*1.1,0,6.28); c.rect(x-k*1.6,y,k*3.3,k); c.fill(); });
+  }
+}
+function drawThumbs(){
+  $("#sceneList").innerHTML = SCENES.map(s => `<button class="scene" data-scene="${s.id}"><canvas width="192" height="144"></canvas><span><b>${s.title}</b><small>${s.sub}</small></span></button>`).join("");
+  $$("[data-scene]").forEach(b => { const cv=b.querySelector("canvas"), cx=cv.getContext("2d"); drawScene(cx, b.dataset.scene, 12, makeScene()); b.addEventListener("click", () => openCine(b.dataset.scene)); });
+}
+let cineRAF = null, cineMusic = true;
+function openCine(id){
+  const sc = SCENES.find(s => s.id === id), cv = $("#cineCanvas"), cx = cv.getContext("2d");
+  $("#cine").hidden = false;
+  const fit = () => { const d=Math.min(2, window.devicePixelRatio||1); cv.width = innerWidth*d; cv.height = innerHeight*d; };
+  fit(); window.addEventListener("resize", fit); openCine.fit = fit;
+  const st = makeScene(); const t0 = performance.now();
+  const slow = matchMedia("(prefers-reduced-motion: reduce)").matches ? .4 : 1;
+  const loop = now => { drawScene(cx, id, (now-t0)/1000*slow + 5, st); cineRAF = requestAnimationFrame(loop); };
+  cineRAF = requestAnimationFrame(loop);
+  if(cineMusic && ch.musica.id !== sc.song) play("musica", sc.song);
+}
+function closeCine(){ cancelAnimationFrame(cineRAF); $("#cine").hidden = true; window.removeEventListener("resize", openCine.fit); }
+$("#cineClose").addEventListener("click", closeCine);
+$("#cineMute").addEventListener("click", () => { cineMusic = !cineMusic; if(!cineMusic) stop("musica"); else toast("A música volta na próxima animação"); });
+
+/* ================= INÍCIO ================= */
+document.addEventListener("keydown", e => { if(e.key === "Escape"){ if(!$("#modal").hidden) closeModal(); else if(!$("#cine").hidden) closeCine(); else if(!$("#breathSheet").hidden) closeBreath(); else if(!$("#sosSheet").hidden) closeSOS(); else if(!$("#night").hidden) closeNight(); } });
+document.addEventListener("visibilitychange", () => { if(document.visibilityState === "visible" && (!$("#night").hidden || !$("#sosSheet").hidden)) requestWake(); });
+if("mediaSession" in navigator){ try{ navigator.mediaSession.setActionHandler("pause", () => stopAll(1)); navigator.mediaSession.setActionHandler("stop", () => stopAll(1)); }catch(e){} }
+greet(); renderAge(store.get("age", 0)); renderRitual();
+go(store.get("tab", "inicio"));
+if("serviceWorker" in navigator && location.protocol === "https:"){ navigator.serviceWorker.register("sw.js").catch(() => {}); }
+})();
+</script>
+</body>
+</html>

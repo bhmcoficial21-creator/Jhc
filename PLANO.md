@@ -1,6 +1,8 @@
 # Plano do low ticket: calma e sono do bebê
 
-> Status: rascunho v1 (01/12/2026). Prazo para estar no ar: **03/12/2026**.
+> Status: v2 (madrugada de 01→02/12/2026). Pesquisa concluída, app protótipo funcionando, página de vendas, copy e funil escritos. Veja **BOM-DIA.md**. Prazo para estar no ar: **03/12/2026**.
+>
+> **Feito:** tarefas 4 (sons gerados), 5 (copy), 6 (app), 7 (página), 8 (4 animações) e 13 (roteiros). **Falta:** 1, 2, 3, 9, 10, 11, 12 e as canções cantadas.
 > Este arquivo é a fonte da verdade do projeto. As referências que chegarem (layout, botões, copy, funil, fotos) entram na pasta `referencias/`.
 
 ---

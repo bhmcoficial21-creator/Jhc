@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ninho Sonoro</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Sons, canções de ninar e um passo a passo SOS para a hora do choro. No celular, sem internet e sem tela na hora de dormir.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Nunito:wght@400;600;700;800&display=swap">
+<style>
+/* Layout: página de vendas em uma coluna para o celular (de onde vem o tráfego do Instagram).
+   Abre com a cena de madrugada (fundo noite) e "amanhece" para o claro conforme desce até a oferta. */
+:root{
+  --dawn:#EEF2F8;      /* fundo claro: céu antes de amanhecer */
+  --paper:#FFFFFF;
+  --ink:#14213A;       /* texto: azul-noite */
+  --soft:#55637C;
+  --line:#D7DFEB;
+  --night:#0E1828;
+  --night-2:#16233A;
+  --night-ink:#EAF0F7;
+  --night-soft:#9AAAC0;
+  --moon:#F5C98A;
+  --moon-deep:#E7A954;
+  --moon-ink:#3A2A12;
+  --sos:#F2877A;
+  --sage:#4E8F5E;
+  --f-display:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;
+  --f-body:"Nunito","Segoe UI",system-ui,-apple-system,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--dawn:#101B2D;--paper:#16233A;--ink:#EAF0F7;--soft:#9AAAC0;--line:#26385A;--sage:#9CCBA6;color-scheme:dark}}
+:root[data-theme="dark"]{--dawn:#101B2D;--paper:#16233A;--ink:#EAF0F7;--soft:#9AAAC0;--line:#26385A;--sage:#9CCBA6;color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--dawn);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.55}
+h1,h2,h3{font-family:var(--f-display);margin:0;text-wrap:balance;letter-spacing:-.015em;line-height:1.1}
+p{margin:0}
+a{color:inherit}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--moon-deep);outline-offset:3px}
+.wrap{max-width:1040px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+section{padding-block:64px}
+.eyebrow{font-size:.78rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--moon-deep)}
+.cta{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:18px 28px;border-radius:999px;background:var(--moon);color:var(--moon-ink);font-weight:800;font-size:1.08rem;text-decoration:none;box-shadow:0 10px 28px -10px rgba(231,169,84,.7);border:0;transition:transform .15s}
+.cta:hover{transform:translateY(-2px)}
+.cta small{font-weight:700;opacity:.75}
+.note{font-size:.86rem;color:var(--soft)}
+
+/* Abertura (noite) */
+.hero{background:radial-gradient(120% 80% at 80% 0%,#22355a 0%,var(--night) 60%);color:var(--night-ink);margin-top:calc(-1 * env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 28px);padding-bottom:56px;position:relative;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center}
+.nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:40px;grid-column:1/-1}
+.logo{display:flex;align-items:center;gap:10px;font-family:var(--f-display);font-weight:700;font-size:1.15rem}
+.logo svg{width:32px;height:32px}
+.hero .clock{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);font-weight:700;font-size:.9rem;color:var(--night-soft);font-variant-numeric:tabular-nums}
+.hero .clock i{width:8px;height:8px;border-radius:50%;background:var(--sos);animation:blink 1.6s infinite}
+@keyframes blink{50%{opacity:.25}}
+.hero h1{font-size:clamp(2.2rem,6vw,3.6rem);margin-top:18px;font-weight:800}
+.hero h1 em{font-style:normal;color:var(--moon)}
+.hero .lead{margin-top:18px;font-size:1.15rem;color:var(--night-soft);max-width:34em}
+.hero .actions{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:28px}
+.listen{display:inline-flex;align-items:center;gap:10px;padding:14px 20px;border-radius:999px;background:transparent;color:var(--night-ink);border:1px solid rgba(255,255,255,.25);font-weight:700}
+.listen .dot{width:28px;height:28px;border-radius:50%;background:var(--sos);display:grid;place-items:center;color:#3B1410}
+.listen .dot svg{width:14px;height:14px}
+.listen[aria-pressed="true"]{border-color:var(--moon);color:var(--moon)}
+.trust{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:22px;font-size:.88rem;color:var(--night-soft)}
+.trust span{display:inline-flex;align-items:center;gap:6px}
+.trust svg{width:16px;height:16px;color:var(--moon)}
+
+/* Celular de demonstração */
+.phone{justify-self:center;width:min(300px,100%);aspect-ratio:9/18.5;border-radius:42px;background:#05090f;padding:12px;box-shadow:0 40px 80px -30px rgba(0,0,0,.8),0 0 0 1px rgba(255,255,255,.08) inset;position:relative}
+.screen{height:100%;border-radius:32px;background:var(--night);overflow:hidden;padding:22px 16px 16px;display:flex;flex-direction:column;gap:12px;font-size:13px;color:var(--night-ink)}
+.screen .s-top{display:flex;justify-content:space-between;font-size:11px;color:var(--night-soft);font-weight:700}
+.screen h4{font-family:var(--f-display);font-size:19px;margin:6px 0 0;line-height:1.15}
+.screen .s-sos{background:var(--sos);color:#3B1410;border-radius:18px;padding:14px;display:flex;gap:10px;align-items:center}
+.screen .s-sos b{font-family:var(--f-display);font-size:15px;display:block}
+.screen .s-sos .hb{flex:none;width:38px;height:38px;border-radius:50%;background:#3B1410;display:grid;place-items:center;color:var(--sos)}
+.screen .s-sos .hb svg{width:18px;height:18px}
+.screen .s-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.screen .s-tile{background:var(--night-2);border:1px solid #26385A;border-radius:14px;padding:10px;min-height:66px;font-weight:700;font-size:12px;display:flex;flex-direction:column;justify-content:space-between}
+.screen .s-tile i{width:16px;height:16px;border-radius:5px;background:var(--moon);opacity:.9}
+.screen .s-player{margin-top:auto;background:var(--night-2);border:1px solid #26385A;border-radius:14px;padding:10px;display:flex;align-items:center;gap:10px}
+.screen .s-player .st{width:28px;height:28px;border-radius:50%;background:var(--moon)}
+.screen .s-player small{display:block;color:var(--night-soft);font-size:10px}
+.bars{display:flex;gap:2px;align-items:flex-end;height:14px;margin-left:auto}
+.bars i{width:3px;background:var(--moon);border-radius:2px;animation:eq 1.2s ease-in-out infinite}
+.bars i:nth-child(2){animation-delay:.2s}.bars i:nth-child(3){animation-delay:.4s}
+@keyframes eq{0%,100%{height:4px}50%{height:14px}}
+
+/* Dor */
+.pain{background:linear-gradient(180deg,var(--night) 0%,#1d2b48 40%,var(--dawn) 100%);color:var(--night-ink);padding-top:24px}
+.pain .box{max-width:720px}
+.pain h2{font-size:clamp(1.7rem,4.5vw,2.5rem)}
+.scene-list{list-style:none;margin:24px 0 0;padding:0;display:flex;flex-direction:column;gap:12px}
+.scene-list li{display:flex;gap:14px;align-items:baseline;padding:14px 18px;border-radius:16px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1)}
+.scene-list time{flex:none;font-family:var(--f-display);font-weight:700;color:var(--moon);font-variant-numeric:tabular-nums;width:3.2em}
+.pain .turn{margin-top:28px;font-size:1.15rem;color:var(--ink);background:var(--paper);border-radius:20px;padding:22px;border:1px solid var(--line)}
+.pain .turn b{color:var(--moon-deep)}
+
+/* Por que funciona */
+.why .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:28px}
+.why h2{font-size:clamp(1.7rem,4.5vw,2.4rem);max-width:20em}
+.why .intro{margin-top:14px;color:var(--soft);max-width:40em}
+.why article{padding:22px;border-radius:20px;background:var(--paper);border:1px solid var(--line)}
+.why article b{display:block;font-family:var(--f-display);font-size:1.15rem;margin-bottom:6px}
+.why article p{color:var(--soft);font-size:.96rem}
+.why .num{font-family:var(--f-display);font-weight:800;font-size:2rem;color:var(--moon-deep);line-height:1;margin-bottom:10px;font-variant-numeric:tabular-nums}
+
+/* O que vem */
+.what h2{font-size:clamp(1.7rem,4.5vw,2.4rem)}
+.mods{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:28px}
+.mod{display:flex;gap:16px;padding:20px;border-radius:20px;background:var(--paper);border:1px solid var(--line)}
+.mod .ic{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:var(--night);color:var(--moon)}
+.mod .ic svg{width:24px;height:24px}
+.mod.hl{border:2px solid var(--sos)}
+.mod.hl .ic{background:var(--sos);color:#3B1410}
+.mod b{display:block;font-size:1.05rem}
+.mod p{color:var(--soft);font-size:.94rem;margin-top:2px}
+
+/* Comparação */
+.compare h2{font-size:clamp(1.6rem,4.2vw,2.2rem)}
+.table-wrap{overflow-x:auto;margin-top:24px;border-radius:20px;border:1px solid var(--line);background:var(--paper)}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:.95rem}
+th,td{padding:14px 16px;text-align:left;border-bottom:1px solid var(--line)}
+thead th{font-family:var(--f-display);font-size:1rem}
+th.us,td.us{background:rgba(245,201,138,.16)}
+tbody tr:last-child td,tbody tr:last-child th{border-bottom:0}
+td .y{color:var(--sage);font-weight:800}
+td .n{color:var(--soft)}
+
+/* Sem tela */
+.noscreen{background:var(--night);color:var(--night-ink)}
+.noscreen .wrap{display:grid;grid-template-columns:auto 1fr;gap:32px;align-items:center}
+.noscreen .moon{width:140px;height:140px;border-radius:50%;background:#000;display:grid;place-items:center;box-shadow:0 0 0 10px #05090f,0 0 60px rgba(245,201,138,.12)}
+.noscreen .moon span{font-family:var(--f-display);font-size:1.7rem;color:#5a4f40;font-variant-numeric:tabular-nums}
+.noscreen h2{font-size:clamp(1.6rem,4.2vw,2.3rem)}
+.noscreen p{margin-top:12px;color:var(--night-soft);max-width:40em}
+
+/* Depoimentos */
+.proof h2{font-size:clamp(1.6rem,4.2vw,2.2rem)}
+.placeholder{margin-top:20px;padding:28px;border-radius:20px;border:2px dashed var(--line);color:var(--soft);text-align:center}
+
+/* Oferta */
+.offer .card{max-width:620px;margin:0 auto;background:var(--paper);border-radius:28px;border:1px solid var(--line);padding:32px 26px;box-shadow:0 30px 60px -40px rgba(20,33,58,.45)}
+.offer h2{font-size:clamp(1.6rem,4.2vw,2.2rem);text-align:center}
+.offer ul{list-style:none;padding:0;margin:24px 0;display:flex;flex-direction:column;gap:12px}
+.offer li{display:flex;gap:12px;align-items:flex-start}
+.offer li svg{flex:none;width:22px;height:22px;color:var(--sage);margin-top:2px}
+.offer li .tag{margin-left:auto;font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--moon-deep);white-space:nowrap;padding-top:4px}
+.price{text-align:center;margin:8px 0 22px}
+.price .big{font-family:var(--f-display);font-weight:800;font-size:3.4rem;line-height:1;font-variant-numeric:tabular-nums}
+.price .big sup{font-size:1.3rem;vertical-align:top;margin-right:4px;position:relative;top:.6em}
+.price .sub{color:var(--soft);margin-top:6px}
+.offer .cta{width:100%}
+.guarantee{display:flex;gap:16px;align-items:center;margin-top:22px;padding:16px;border-radius:16px;background:var(--dawn)}
+.seal{flex:none;width:64px;height:64px;border-radius:50%;border:3px solid var(--sage);display:grid;place-items:center;font-family:var(--f-display);font-weight:800;color:var(--sage);text-align:center;line-height:1;font-size:1.3rem}
+.seal small{display:block;font-size:.6rem;letter-spacing:.06em}
+
+/* FAQ */
+.faq h2{font-size:clamp(1.6rem,4.2vw,2.2rem)}
+.faq details{border-bottom:1px solid var(--line);padding:18px 0}
+.faq summary{font-weight:800;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:16px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font-family:var(--f-display);font-size:1.4rem;line-height:1;color:var(--moon-deep)}
+.faq details[open] summary::after{content:"–"}
+.faq details p{margin-top:10px;color:var(--soft)}
+.faq .list{max-width:760px;margin-top:16px}
+
+.final{background:var(--night);color:var(--night-ink);text-align:center}
+.final h2{font-size:clamp(1.8rem,5vw,2.8rem)}
+.final p{color:var(--night-soft);margin:14px auto 26px;max-width:32em}
+footer{background:var(--night);color:var(--night-soft);font-size:.82rem;padding-block:28px calc(28px + env(safe-area-inset-bottom,0px));border-top:1px solid #26385A}
+footer p+p{margin-top:8px}
+
+/* Barra fixa no celular */
+.sticky{position:fixed;left:0;right:0;bottom:0;z-index:20;display:none;padding:10px max(12px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));background:rgba(14,24,40,.94);backdrop-filter:blur(8px);border-top:1px solid #26385A}
+.sticky .cta{width:100%;padding:15px}
+
+@media (max-width:820px){
+  .hero .wrap{grid-template-columns:1fr}
+  .phone{width:min(260px,80%)}
+  .why .grid{grid-template-columns:1fr}
+  .mods{grid-template-columns:1fr}
+  .noscreen .wrap{grid-template-columns:1fr;justify-items:start}
+  section{padding-block:52px}
+  .sticky.show{display:block}
+  body{padding-bottom:84px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="nav">
+      <div class="logo"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="23" fill="#16233A"/><path d="M29.5 11a12 12 0 1 0 7.5 21.4A13 13 0 0 1 29.5 11z" fill="#F5C98A"/><path d="M9 33c4 4.5 9.5 7 15 7s11-2.5 15-7" fill="none" stroke="#9AAAC0" stroke-width="2.4" stroke-linecap="round"/></svg>Ninho Sonoro</div>
+      <span class="clock"><i></i><span id="heroClock">03:12</span></span>
+    </div>
+    <div>
+      <span class="eyebrow">Para pais de bebês de 0 a 2 anos</span>
+      <h1>Seu bebê chorando e você sem saber mais o que fazer? <em>Aperte um botão.</em></h1>
+      <p class="lead">O Ninho Sonoro é um app com sons que acalmam, canções de ninar e um passo a passo para a hora do choro. Fica no seu celular, funciona sem internet e faz o bebê dormir <b>sem tela</b>.</p>
+      <div class="actions">
+        <a class="cta" href="#oferta">Quero o Ninho Sonoro <small>R$ 19,90</small></a>
+        <button class="listen" id="listen" aria-pressed="false"><span class="dot"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span><span id="listenTxt">Ouvir o shhh</span></button>
+      </div>
+      <div class="trust">
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12l5 5 9-10"/></svg>Pagamento único</span>
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12l5 5 9-10"/></svg>Acesso na hora</span>
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12l5 5 9-10"/></svg>7 dias de garantia</span>
+      </div>
+    </div>
+    <div class="phone" aria-hidden="true">
+      <div class="screen">
+        <div class="s-top"><span>03:12</span><span>Ninho Sonoro</span></div>
+        <h4>Boa madrugada, família da Helena</h4>
+        <div class="s-sos"><span class="hb"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-9.6-9.3C1 8.4 3 5 6.4 5c2 0 3.3 1 4.1 2.2h3C14.3 6 15.6 5 17.6 5 21 5 23 8.4 21.6 11.7 19.5 16.4 12 21 12 21z"/></svg></span><span><b>Bebê chorando agora</b>Passo a passo com som</span></div>
+        <div class="s-grid">
+          <div class="s-tile"><i></i>Hora de dormir</div>
+          <div class="s-tile"><i></i>Shhh contínuo</div>
+          <div class="s-tile"><i></i>Som do útero</div>
+          <div class="s-tile"><i></i>Respira, mãe/pai</div>
+        </div>
+        <div class="s-player"><span class="st"></span><span><b>Lua de Algodão + Ruído rosa</b><small>Desliga em 44:51</small></span><span class="bars"><i></i><i></i><i></i></span></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section class="pain">
+  <div class="wrap">
+    <div class="box">
+      <span class="eyebrow">Você conhece essa noite</span>
+      <h2>Já mamou. Já trocou. Já arrotou. E ele continua chorando.</h2>
+      <ul class="scene-list">
+        <li><time>23:40</time><span>Você finalmente deita. Dez minutos depois, ele acorda gritando.</span></li>
+        <li><time>01:15</time><span>Você anda pela casa com ele no colo, cantando a única música que lembra.</span></li>
+        <li><time>02:30</time><span>Abre o YouTube e um anúncio alto começa no meio do vídeo de ninar.</span></li>
+        <li><time>03:12</time><span>Cansaço, culpa, aquela sensação de que "todo mundo consegue, menos eu".</span></li>
+      </ul>
+      <p class="turn">Você não está fazendo nada errado. <b>Bebês choram, e choram mais nos primeiros meses</b>, com um pico perto das 6 a 8 semanas. O que falta não é amor nem esforço. Falta ter, na mão, <b>a ferramenta certa na hora certa</b>.</p>
+    </div>
+  </div>
+</section>
+
+<section class="why">
+  <div class="wrap">
+    <span class="eyebrow">Por que funciona</span>
+    <h2>Por 9 meses, o seu bebê dormiu num lugar barulhento, apertadinho e em movimento.</h2>
+    <p class="intro">Dentro da barriga ele ouvia o tempo todo o chiado do sangue passando e o coração da mãe batendo. Um quarto em silêncio é estranho para ele. Pediatras do mundo inteiro usam técnicas que imitam esse ambiente, e o Ninho Sonoro coloca essas técnicas no seu celular.</p>
+    <div class="grid">
+      <article><div class="num">1</div><b>O som certo</b><p>Shhh, ruído branco, rosa e marrom, útero e coração. Os mesmos sons que as máquinas de ninar importadas tocam.</p></article>
+      <article><div class="num">2</div><b>O gesto certo</b><p>Um passo a passo na tela baseado nas técnicas mais estudadas para acalmar o choro: colo, shhh, balanço pequeno e sucção.</p></article>
+      <article><div class="num">3</div><b>Você calmo primeiro</b><p>O bebê sente o seu corpo. Por isso o app começa cuidando de você, com 2 minutos de respiração guiada.</p></article>
+    </div>
+  </div>
+</section>
+
+<section class="what">
+  <div class="wrap">
+    <span class="eyebrow">O que você recebe</span>
+    <h2>Tudo num app só, em português, sem anúncio</h2>
+    <div class="mods">
+      <div class="mod hl"><span class="ic"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-9.6-9.3C1 8.4 3 5 6.4 5c2 0 3.3 1 4.1 2.2h3C14.3 6 15.6 5 17.6 5 21 5 23 8.4 21.6 11.7 19.5 16.4 12 21 12 21z"/></svg></span><div><b>Botão SOS Choro</b><p>Um toque e o som já começa. A tela mostra o que fazer, passo a passo, com uma checagem rápida do que pode estar incomodando.</p></div></div>
+      <div class="mod"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12h2M7 8v8M11 5v14M15 8v8M19 10v4"/></svg></span><div><b>10 sons que acalmam</b><p>Shhh, ruído branco, rosa e marrom, útero, coração, chuva, mar, secador e ventilador. Tocam em repetição, sem cortes.</p></div></div>
+      <div class="mod"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></span><div><b>Canções de ninar</b><p>Clássicas e cantigas brasileiras em caixinha de música, mais faixas exclusivas. Dá para tocar junto com o ruído.</p></div></div>
+      <div class="mod"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></span><div><b>Modo Noite</b><p>Tela preta, só o som. Desliga sozinho no timer, abaixando devagar para não acordar o bebê.</p></div></div>
+      <div class="mod"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="8.5" opacity=".5"/></svg></span><div><b>Respira, mãe/pai</b><p>2 minutos de respiração guiada para quem está segurando o bebê. Cuidar de você também faz parte.</p></div></div>
+      <div class="mod"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4M16 3v4M4 11h16M9 15l2 2 4-4"/></svg></span><div><b>Rotina do soninho</b><p>Quanto o bebê dorme em cada idade, quanto tempo fica acordado e um ritual simples para a noite, além das regras de sono seguro.</p></div></div>
+      <div class="mod"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19a4.5 4.5 0 1 0-1.4-8.8A6 6 0 0 0 4.5 12 3.5 3.5 0 0 0 6 19z"/></svg></span><div><b>Momento calmo</b><p>Animações lentas com música baixinha (móbile, céu de estrelas, fundo do mar), para crianças a partir de 2 anos, com você junto.</p></div></div>
+      <div class="mod"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l2 2 4-4M4 4h16v16H4z"/></svg></span><div><b>Funciona sem internet</b><p>Instala na tela inicial como um app. No quarto sem Wi-Fi, continua tocando.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="compare">
+  <div class="wrap">
+    <span class="eyebrow">Compare</span>
+    <h2>Por que não só um e-book, ou o YouTube?</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th></th><th>E-book de sono</th><th>Vídeo no YouTube</th><th class="us">Ninho Sonoro</th></tr></thead>
+        <tbody>
+          <tr><th>Ajuda na hora do choro</th><td><span class="n">Você tem que ler</span></td><td><span class="n">Só o som</span></td><td class="us"><span class="y">Botão SOS com som e passo a passo</span></td></tr>
+          <tr><th>Sem anúncio no meio</th><td><span class="y">Sim</span></td><td><span class="n">Não</span></td><td class="us"><span class="y">Sim</span></td></tr>
+          <tr><th>Sem tela na hora de dormir</th><td><span class="n">Não se aplica</span></td><td><span class="n">Não</span></td><td class="us"><span class="y">Modo Noite, só áudio</span></td></tr>
+          <tr><th>Timer que desliga devagar</th><td><span class="n">Não</span></td><td><span class="n">Não</span></td><td class="us"><span class="y">Sim</span></td></tr>
+          <tr><th>Funciona sem internet</th><td><span class="y">Sim</span></td><td><span class="n">Não</span></td><td class="us"><span class="y">Sim</span></td></tr>
+          <tr><th>Cuida dos pais também</th><td><span class="n">Às vezes</span></td><td><span class="n">Não</span></td><td class="us"><span class="y">Respira, mãe/pai</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="noscreen">
+  <div class="wrap">
+    <div class="moon" aria-hidden="true"><span>03:12</span></div>
+    <div>
+      <span class="eyebrow">Sem tela na hora de dormir</span>
+      <h2>O seu bebê dorme ouvindo, não olhando.</h2>
+      <p>A Sociedade Brasileira de Pediatria recomenda nenhuma tela antes dos 2 anos. Por isso, no Ninho Sonoro, o sono é feito só com som: o Modo Noite deixa a tela preta e mostra apenas um relógio bem fraquinho para você. Luz azul e desenho piscando ficam longe do berço.</p>
+    </div>
+  </div>
+</section>
+
+<section class="proof">
+  <div class="wrap">
+    <span class="eyebrow">Quem já usa</span>
+    <h2>O que os pais estão dizendo</h2>
+    <div class="placeholder">Espaço para depoimentos <b>reais</b> de pais que testarem o app (print de WhatsApp ou vídeo curto). Não publicar depoimentos inventados.</div>
+  </div>
+</section>
+
+<section class="offer" id="oferta">
+  <div class="wrap">
+    <div class="card">
+      <span class="eyebrow" style="display:block;text-align:center">Acesso completo</span>
+      <h2>Ninho Sonoro</h2>
+      <ul>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12l5 5 9-10"/></svg><span>Botão SOS Choro com passo a passo</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12l5 5 9-10"/></svg><span>10 sons que acalmam, em repetição sem corte</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12l5 5 9-10"/></svg><span>Canções de ninar clássicas, brasileiras e exclusivas</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12l5 5 9-10"/></svg><span>Modo Noite com timer que desliga devagar</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12l5 5 9-10"/></svg><span>Respira, mãe/pai</span><span class="tag">Bônus</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12l5 5 9-10"/></svg><span>Rotina do soninho por idade + sono seguro</span><span class="tag">Bônus</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12l5 5 9-10"/></svg><span>Momento calmo: animações lentas para 2+ anos</span><span class="tag">Bônus</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12l5 5 9-10"/></svg><span>Novas canções sem pagar nada a mais</span></li>
+      </ul>
+      <div class="price">
+        <div class="big"><sup>R$</sup>19,90</div>
+        <div class="sub">Pagamento único. Sem assinatura. Ou em até 3x no cartão.</div>
+      </div>
+      <a class="cta" href="#LINK_DO_CHECKOUT" id="buy">Quero acalmar meu bebê hoje</a>
+      <p class="note" style="text-align:center;margin-top:12px">Pix, cartão ou boleto. O acesso chega no seu e-mail na hora.</p>
+      <div class="guarantee">
+        <div class="seal">7<small>DIAS</small></div>
+        <p><b>Garantia incondicional de 7 dias.</b> Se não gostar, peça o reembolso dentro de 7 dias e você recebe 100% do valor de volta, sem perguntas.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="faq">
+  <div class="wrap">
+    <span class="eyebrow">Dúvidas</span>
+    <h2>Perguntas frequentes</h2>
+    <div class="list">
+      <details><summary>Como eu recebo o app?</summary><p>Logo depois do pagamento você recebe um e-mail com o link de acesso. Abra no celular e toque em "Adicionar à tela inicial". Pronto, ele fica como um app.</p></details>
+      <details><summary>Funciona em iPhone e Android?</summary><p>Sim. Ele abre pelo navegador (Safari ou Chrome) e pode ser instalado na tela inicial dos dois.</p></details>
+      <details><summary>Precisa de internet?</summary><p>Só para abrir pela primeira vez. Depois ele fica guardado no celular e funciona sem internet.</p></details>
+      <details><summary>A partir de que idade posso usar?</summary><p>Os sons, as canções e o passo a passo SOS podem ser usados desde o nascimento. As animações do Momento Calmo são para crianças a partir de 2 anos, seguindo a recomendação da Sociedade Brasileira de Pediatria.</p></details>
+      <details><summary>O ruído faz mal para o ouvido do bebê?</summary><p>Usado do jeito certo, não. O app orienta: celular a cerca de 2 metros do berço, volume baixo e timer ligado. São as recomendações da Academia Americana de Pediatria.</p></details>
+      <details><summary>É assinatura?</summary><p>Não. Você paga uma vez só e o acesso é seu.</p></details>
+      <details><summary>Substitui o pediatra?</summary><p>Não. O Ninho Sonoro ajuda a acalmar o choro do dia a dia. Se o bebê tiver febre, choro muito diferente do normal, vômitos ou recusar a mamar, procure o pediatra.</p></details>
+      <details><summary>E se eu não gostar?</summary><p>Você tem 7 dias de garantia. É só pedir o reembolso pela plataforma de pagamento.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="final">
+  <div class="wrap">
+    <h2>A próxima crise de choro vai chegar. Você vai estar pronto.</h2>
+    <p>Por menos que um pacote de fraldas, você tem no bolso o som, a canção e o passo a passo para acalmar o seu bebê.</p>
+    <a class="cta" href="#oferta">Quero o Ninho Sonoro <small>R$ 19,90</small></a>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p>Ninho Sonoro © 2026. Este produto não substitui a orientação do pediatra. Os resultados variam de bebê para bebê.</p>
+    <p>Para dormir, o bebê deve ficar sempre de barriga para cima, no berço, sem objetos soltos.</p>
+  </div>
+</footer>
+
+<div class="sticky" id="sticky"><a class="cta" href="#oferta">Quero o Ninho Sonoro · R$ 19,90</a></div>
+
+<script>
+(() => {
+  // Relógio da abertura: mostra a hora real se for madrugada, senão fica no 03:12 da cena.
+  const d = new Date(), h = d.getHours();
+  if (h < 5) document.getElementById("heroClock").textContent = `${String(h).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`;
+
+  // Amostra do "shhh" (gerado na hora, sem arquivo).
+  let ctx = null, node = null;
+  const btn = document.getElementById("listen"), txt = document.getElementById("listenTxt");
+  btn.addEventListener("click", () => {
+    if (node) { node.stop(); node = null; btn.setAttribute("aria-pressed","false"); txt.textContent = "Ouvir o shhh"; return; }
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    ctx = ctx || new AC(); if (ctx.state === "suspended") ctx.resume();
+    const len = ctx.sampleRate * 6, buf = ctx.createBuffer(1, len, ctx.sampleRate), data = buf.getChannelData(0);
+    let b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0;
+    for (let i = 0; i < len; i++) { const w = Math.random()*2-1;
+      b0=.99886*b0+w*.0555179; b1=.99332*b1+w*.0750759; b2=.969*b2+w*.153852; b3=.8665*b3+w*.3104856; b4=.55*b4+w*.5329522; b5=-.7616*b5-w*.016898;
+      data[i]=(b0+b1+b2+b3+b4+b5+b6+w*.5362)*.11; b6=w*.115926; }
+    const src = ctx.createBufferSource(); src.buffer = buf; src.loop = true;
+    const hp = ctx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 1500;
+    const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 6500;
+    const g = ctx.createGain(); g.gain.value = .3;
+    const lfo = ctx.createOscillator(); lfo.frequency.value = .42; const lg = ctx.createGain(); lg.gain.value = .26; lfo.connect(lg); lg.connect(g.gain); lfo.start();
+    src.connect(hp); hp.connect(lp); lp.connect(g); g.connect(ctx.destination); src.start();
+    node = { stop(){ src.stop(); lfo.stop(); } };
+    btn.setAttribute("aria-pressed","true"); txt.textContent = "Tocando… toque para parar";
+  });
+
+  // Barra de compra fixa no celular, que aparece depois da abertura e some na oferta.
+  const sticky = document.getElementById("sticky"), offer = document.getElementById("oferta"), hero = document.querySelector(".hero");
+  const upd = () => { const y = scrollY, hb = hero.offsetHeight, o = offer.getBoundingClientRect(); sticky.classList.toggle("show", y > hb*.8 && (o.top > innerHeight || o.bottom < 0)); };
+  addEventListener("scroll", upd, { passive:true }); upd();
+})();
+</script>
+</body>
+</html>
