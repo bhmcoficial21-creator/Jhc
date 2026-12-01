@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Canção de Acalanta</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="theme-color" content="#3D63C9">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Pacifico&display=swap">
+<style>
+/* Abertura: cena 3D em tela cheia (céu, água espelhada, letras de vidro, panda).
+   O texto em HTML fica por cima: "canção de" acompanha a palavra 3D, e a chamada fica embaixo.
+   Um só visual (céu de anoitecer azul), igual nos temas claro e escuro. */
+:root{
+  --sky-top:#2C4FB8;
+  --sky-mid:#5E86E0;
+  --horizon:#B9D3FF;
+  --deep:#0B1A4A;
+  --ink:#FFFFFF;
+  --ink-soft:rgba(255,255,255,.82);
+  --glass:rgba(255,255,255,.16);
+  --glass-line:rgba(255,255,255,.45);
+  --moon:#F5C98A;
+  --f-script:"Pacifico","Brush Script MT",cursive;
+  --f-round:"Fredoka","Nunito","Trebuchet MS",system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:linear-gradient(180deg,var(--sky-top) 0%,var(--sky-mid) 38%,var(--horizon) 52%,#2A4FA8 56%,var(--deep) 100%);color:var(--ink);font-family:var(--f-round);overflow:hidden;-webkit-tap-highlight-color:transparent}
+#stage{position:fixed;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity 1.2s ease}
+#stage.on{opacity:1}
+.ui{position:fixed;inset:0;pointer-events:none}
+.script{position:absolute;left:0;top:0;font-family:var(--f-script);font-size:clamp(22px,4.2vw,46px);color:var(--ink);text-shadow:0 2px 18px rgba(20,40,120,.45);white-space:nowrap;opacity:0;transform:translateY(10px);transition:opacity 1s ease,transform 1s ease;will-change:left,top}
+.script.on{opacity:1;transform:none}
+.bottom{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + clamp(28px,7vh,64px));display:flex;flex-direction:column;align-items:center;gap:16px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));text-align:center;opacity:0;transform:translateY(16px);transition:opacity 1s ease,transform 1s ease}
+.bottom.on{opacity:1;transform:none}
+.tagline{font-size:clamp(16px,2.4vw,21px);font-weight:500;color:var(--ink-soft);max-width:30em;text-shadow:0 1px 12px rgba(5,15,50,.6);text-wrap:balance}
+.start{pointer-events:auto;display:inline-flex;align-items:center;gap:12px;padding:15px 30px 15px 18px;border-radius:999px;border:1px solid var(--glass-line);background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:var(--ink);font:600 1.15rem var(--f-round);cursor:pointer;box-shadow:0 12px 40px -12px rgba(5,15,60,.6),inset 0 1px 0 rgba(255,255,255,.35);transition:transform .2s ease,background .2s ease}
+.start:hover{transform:translateY(-2px);background:rgba(255,255,255,.24)}
+.start:focus-visible{outline:3px solid var(--moon);outline-offset:4px}
+.start .paw{width:34px;height:34px;border-radius:50%;background:#fff;display:grid;place-items:center}
+.start .paw svg{width:20px;height:20px}
+.hint{font-size:.82rem;color:rgba(255,255,255,.6)}
+.veil{position:fixed;inset:0;background:radial-gradient(circle at 50% 45%,#16295f,#070f2b);opacity:0;pointer-events:none;transition:opacity 1.1s ease}
+.veil.on{opacity:1}
+.replay{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;padding-inline:16px}
+.replay p{color:var(--ink-soft);margin:0}
+/* Sem WebGL: versão simples com a mesma cara */
+.fallback{position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding-inline:max(16px,env(safe-area-inset-left,0px))}
+.fallback h1{margin:0;font:600 clamp(64px,16vw,190px)/1 var(--f-round);letter-spacing:-.02em;background:linear-gradient(180deg,#fff 10%,#b9d3ff 55%,#5e86e0);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 10px 30px rgba(10,30,90,.5))}
+@media (prefers-reduced-motion:reduce){.script,.bottom,#stage{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="stage" aria-hidden="true"></canvas>
+
+<div class="ui">
+  <div class="script" id="script">canção de</div>
+  <div class="bottom" id="bottom">
+    <p class="tagline">Sons, canções e calma para o seu bebê, do primeiro choro ao último bocejo.</p>
+    <button class="start" id="start" type="button">
+      <span class="paw" aria-hidden="true"><svg viewBox="0 0 24 24" fill="#1d1f27"><ellipse cx="12" cy="15.5" rx="5" ry="4.2"/><circle cx="6" cy="9.5" r="2.1"/><circle cx="10" cy="6.5" r="2.1"/><circle cx="14" cy="6.5" r="2.1"/><circle cx="18" cy="9.5" r="2.1"/></svg></span>
+      Começar
+    </button>
+    <span class="hint">Ligue o som</span>
+  </div>
+</div>
+
+<div class="veil" id="veil"></div>
+<div class="replay" id="replay" hidden>
+  <p>Aqui entra a tela inicial do app.</p>
+  <button class="start" id="again" type="button"><span class="paw" aria-hidden="true"><svg viewBox="0 0 24 24" fill="#1d1f27"><path d="M12 5a7 7 0 1 0 7 7h-2.2A4.8 4.8 0 1 1 12 7.2V10l4-4-4-4z"/></svg></span>Ver de novo</button>
+</div>
+
+<div class="fallback" id="fallback" hidden><div><div class="script on" style="position:static;opacity:1">canção de</div><h1>Acalanta</h1></div></div>
+
+<script>
+  // Para onde o botão "Começar" leva. Vazio = mostra "Ver de novo" (prévia).
+  window.NEXT_URL = "../app/";
+  // Se a cena 3D não carregar em 6 s, mostra a versão simples.
+  window.__fallbackTimer = setTimeout(() => {
+    if (!window.__sceneReady) { document.getElementById("fallback").hidden = false; document.getElementById("bottom").classList.add("on"); }
+  }, 6000);
+</script>
+
+<script type="module">
+import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js";
+
+/* Fonte Fredoka (SIL Open Font License), só as letras usadas, convertida para contornos. */
+const FONT = {"glyphs":{"A":{"ha":709,"x_min":8,"x_max":701,"o":"m 424 645 l 688 97 q 701 55 700 72 q 691 24 702 37 q 653 -3 679 10 l 653 -3 q 591 -14 613 -22 q 550 33 569 -7 l 550 33 l 492 154 l 216 154 l 159 33 q 118 -13 139 -6 q 56 -2 96 -21 l 56 -2 q 19 24 30 10 q 8 56 7 37 q 22 99 9 74 l 22 99 l 285 646 q 315 678 295 666 q 355 690 334 690 l 355 690 q 383 685 370 690 q 407 669 396 679 q 424 645 417 659 l 424 645 m 278 283 l 430 283 l 354 443 l 278 283"},"c":{"ha":505,"x_min":30,"x_max":476,"o":"m 288 -13 l 288 -13 q 199 4 244 -13 q 115 53 153 20 q 53 133 76 85 q 30 242 30 180 l 30 242 q 53 351 30 304 q 114 430 76 398 q 198 479 152 462 q 286 495 243 495 l 286 495 q 353 487 323 495 q 403 466 382 478 q 432 445 423 454 l 432 445 q 462 419 449 432 q 474 385 475 406 l 474 385 q 467 363 473 374 q 452 339 461 351 l 452 339 q 392 301 422 297 l 392 301 q 365 311 377 304 q 341 326 352 318 q 316 338 329 333 q 286 343 303 343 l 286 343 q 234 330 257 343 q 198 294 211 317 q 184 241 184 271 l 184 241 q 198 189 184 212 q 234 153 211 166 q 284 139 256 139 l 284 139 q 314 143 301 139 q 335 153 326 147 q 349 161 344 158 l 349 161 q 372 176 361 169 q 395 182 383 182 l 395 182 q 424 172 409 182 q 457 138 439 161 l 457 138 q 476 99 473 117 q 467 65 478 81 q 433 34 456 49 l 433 34 q 405 16 425 27 q 355 -4 384 5 q 288 -13 325 -13"},"a":{"ha":563,"x_min":23,"x_max":524,"o":"m 449 -8 l 449 -8 q 395 5 412 -8 q 377 37 377 18 l 377 37 l 387 54 q 364 30 381 44 q 320 4 347 15 q 253 -8 293 -8 l 253 -8 q 166 12 207 -8 q 92 68 124 32 q 42 148 60 103 q 23 243 23 193 l 23 243 q 42 337 23 292 q 93 416 60 381 q 166 470 125 450 q 253 490 207 490 l 253 490 q 316 480 290 490 q 360 455 342 469 q 386 428 377 441 l 386 428 l 378 442 q 395 479 377 466 q 450 491 412 491 l 450 491 q 502 480 486 491 q 521 451 517 469 q 524 413 524 433 l 524 413 l 524 68 q 521 31 524 49 q 502 3 517 13 q 449 -8 486 -8 m 275 141 l 275 141 q 323 155 301 141 q 357 191 344 168 q 369 242 369 214 l 369 242 q 356 294 369 271 q 321 330 343 316 q 273 343 299 343 l 273 343 q 222 329 244 343 q 186 292 199 315 q 172 240 172 269 l 172 240 q 186 191 172 213 q 223 155 199 168 q 275 141 246 141"},"l":{"ha":301,"x_min":43,"x_max":289,"o":"m 233 -9 l 233 -9 q 161 -4 192 -9 q 107 12 129 0 q 70 45 84 24 q 50 100 56 66 q 43 182 43 133 l 43 182 l 43 644 q 47 681 43 664 q 66 709 50 698 q 118 720 82 720 l 118 720 q 170 709 154 720 q 189 681 185 698 q 193 644 193 664 l 193 644 l 193 189 q 195 163 193 173 q 201 146 196 152 q 213 138 205 140 q 234 136 221 136 l 234 136 q 259 133 246 136 q 280 115 271 130 q 289 65 289 100 l 289 65 q 280 13 289 29 q 259 -6 271 -3 q 233 -9 246 -9"},"n":{"ha":563,"x_min":41,"x_max":526,"o":"m 116 -8 l 116 -8 q 64 3 79 -8 q 45 31 48 13 q 41 67 41 48 l 41 67 l 41 419 q 45 455 41 438 q 65 481 49 471 q 117 491 80 491 l 117 491 q 164 483 149 491 q 184 462 179 474 q 188 440 188 450 q 190 425 188 429 l 190 425 l 188 419 q 200 436 192 428 l 200 436 q 234 465 213 452 q 278 484 254 477 q 324 491 301 491 l 324 491 q 410 474 372 491 q 473 423 447 456 q 513 346 499 390 q 526 248 526 301 l 526 248 l 526 66 q 523 30 526 47 q 504 2 519 12 q 451 -8 488 -8 q 398 3 413 -8 q 378 31 382 13 q 374 67 374 48 l 374 67 l 374 248 q 364 299 374 278 q 334 332 354 320 q 285 343 314 343 l 285 343 q 235 331 256 343 q 203 298 214 319 q 191 248 191 277 l 191 248 l 191 66 q 188 30 191 47 q 169 2 184 12 q 116 -8 153 -8"},"t":{"ha":411,"x_min":16,"x_max":395,"o":"m 298 -9 l 298 -9 q 211 2 247 -9 q 150 36 174 13 q 115 95 126 59 q 103 179 103 130 l 103 179 l 103 339 l 68 339 q 28 357 39 340 q 16 412 16 373 l 16 412 q 30 466 16 448 q 72 483 44 483 l 72 483 l 103 483 l 103 585 q 107 621 103 605 q 126 648 110 637 q 178 658 142 658 l 178 658 q 230 647 214 658 q 250 619 246 636 q 253 582 253 602 l 253 582 l 253 485 l 320 487 q 356 484 339 487 q 384 464 373 480 q 395 411 395 448 l 395 411 q 385 361 395 377 q 357 341 374 345 q 320 336 340 336 l 320 336 l 253 338 l 253 185 q 256 159 253 169 q 263 143 258 148 q 277 136 268 138 q 299 134 286 134 l 299 134 q 338 130 321 134 q 365 112 355 126 q 374 65 374 98 l 374 65 q 363 13 374 29 q 335 -6 352 -3 q 298 -9 317 -9"},"C":{"ha":643,"x_min":26,"x_max":618,"o":"m 384 -17 l 384 -17 q 291 -3 340 -17 q 195 39 242 11 q 110 111 148 67 q 49 213 71 154 q 26 346 26 271 l 26 346 q 49 475 26 418 q 109 573 71 531 q 194 643 147 615 q 291 684 241 670 q 386 697 341 697 l 386 697 q 475 685 437 697 q 537 661 513 673 q 567 643 561 648 l 567 643 q 601 618 585 632 q 618 581 617 604 l 618 581 q 614 558 618 569 q 600 533 609 546 l 600 533 q 570 500 584 510 q 540 489 555 489 l 540 489 q 518 495 528 489 q 491 511 507 501 l 491 511 q 471 524 484 516 q 436 538 458 531 q 380 544 414 544 l 380 544 q 310 532 345 544 q 244 494 274 519 q 196 431 214 469 q 178 341 178 392 l 178 341 q 197 250 178 288 q 245 187 215 212 q 311 150 275 162 q 380 137 346 137 l 380 137 q 432 143 410 137 q 469 158 453 149 q 495 173 484 166 l 495 173 q 518 186 506 180 q 541 192 529 192 l 541 192 q 570 181 555 192 q 599 146 584 170 l 599 146 q 613 121 608 133 q 617 96 618 108 l 617 96 q 601 62 617 75 q 567 37 585 48 l 567 37 q 536 20 559 33 q 475 -5 513 6 q 384 -17 437 -17"},"ç":{"ha":496,"x_min":30,"x_max":476,"o":"m 271 -187 l 271 -187 q 221 -174 245 -187 q 193 -142 197 -161 l 193 -142 q 203 -117 193 -129 l 203 -117 q 220 -100 213 -105 q 234 -95 227 -95 l 234 -95 q 253 -102 245 -95 q 273 -109 260 -109 l 273 -109 q 291 -102 281 -109 q 301 -81 301 -95 l 301 -81 q 292 -59 301 -66 q 272 -52 282 -52 l 272 -52 q 252 -59 261 -52 q 232 -67 243 -67 l 232 -67 q 216 -59 223 -67 q 202 -44 208 -52 l 202 -44 q 196 -30 198 -36 q 193 -19 193 -25 l 193 -19 q 204 1 194 -8 l 204 1 q 198 3 201 2 l 198 3 q 115 53 153 20 q 53 133 76 85 q 30 242 30 180 l 30 242 q 53 351 30 304 q 114 430 76 398 q 198 479 152 462 q 286 495 243 495 l 286 495 q 353 487 323 495 q 403 466 382 478 q 432 445 423 454 l 432 445 q 462 419 449 432 q 474 385 475 406 l 474 385 q 467 363 473 374 q 452 339 461 351 l 452 339 q 392 301 422 297 l 392 301 q 365 311 377 304 q 341 326 352 318 q 316 338 329 333 q 286 343 303 343 l 286 343 q 234 330 257 343 q 198 294 211 317 q 184 241 184 271 l 184 241 q 198 189 184 212 q 234 153 211 166 q 284 139 256 139 l 284 139 q 314 143 301 139 q 335 153 326 147 q 349 161 344 158 l 349 161 q 372 176 361 169 q 395 182 383 182 l 395 182 q 424 172 409 182 q 457 138 439 161 l 457 138 q 476 99 473 117 q 467 65 478 81 q 433 34 456 49 l 433 34 q 405 16 425 27 q 355 -4 384 5 l 355 -4 q 348 -6 351 -5 l 348 -6 q 362 -22 356 -13 l 362 -22 q 379 -80 379 -45 l 379 -80 q 364 -135 379 -111 q 325 -173 349 -159 q 271 -187 300 -187"},"ã":{"ha":563,"x_min":23,"x_max":524,"o":"m 449 -8 l 449 -8 q 395 5 412 -8 q 377 37 377 18 l 377 37 l 387 54 q 364 30 381 44 q 320 4 347 15 q 253 -8 293 -8 l 253 -8 q 166 12 207 -8 q 92 68 124 32 q 42 148 60 103 q 23 243 23 193 l 23 243 q 42 337 23 292 q 93 416 60 381 q 166 470 125 450 q 253 490 207 490 l 253 490 q 316 480 290 490 q 360 455 342 469 q 386 428 377 441 l 386 428 l 378 442 q 395 479 377 466 q 450 491 412 491 l 450 491 q 502 480 486 491 q 521 451 517 469 q 524 413 524 433 l 524 413 l 524 68 q 521 31 524 49 q 502 3 517 13 q 449 -8 486 -8 m 275 141 l 275 141 q 323 155 301 141 q 357 191 344 168 q 369 242 369 214 l 369 242 q 356 294 369 271 q 321 330 343 316 q 273 343 299 343 l 273 343 q 222 329 244 343 q 186 292 199 315 q 172 240 172 269 l 172 240 q 186 191 172 213 q 223 155 199 168 q 275 141 246 141 m 225 709 l 225 709 q 266 698 251 709 q 291 674 280 686 q 314 662 302 662 l 314 662 q 336 672 327 662 q 354 693 344 682 q 378 705 363 703 l 378 705 q 397 705 386 707 q 418 695 407 703 l 418 695 q 451 662 444 678 q 443 622 457 645 l 443 622 q 415 584 434 602 q 372 554 396 565 q 325 543 348 543 l 325 543 q 287 555 302 543 q 259 580 271 567 q 234 592 247 592 l 234 592 q 198 582 211 592 q 178 562 185 572 l 178 562 q 160 547 169 550 q 126 561 150 543 l 126 561 q 97 597 101 580 q 108 636 93 613 l 108 636 q 140 672 120 655 q 183 699 160 688 q 225 709 206 709"},"o":{"ha":559,"x_min":21,"x_max":538,"o":"m 281 -17 l 281 -17 q 188 2 234 -17 q 103 54 141 20 q 43 136 65 88 q 21 241 21 183 l 21 241 q 41 342 21 295 q 97 424 61 388 q 180 481 133 460 q 279 501 226 501 l 279 501 q 410 467 351 501 q 503 373 468 432 q 538 242 538 314 l 538 242 q 516 134 538 181 q 456 52 493 86 q 373 1 418 18 q 281 -17 327 -17 m 279 134 l 279 134 q 328 146 303 134 q 370 182 353 158 q 387 243 387 206 l 387 243 q 373 299 387 275 q 335 337 359 323 q 278 350 310 350 l 278 350 q 225 336 248 350 q 187 298 201 322 q 172 242 172 273 l 172 242 q 189 182 172 206 q 230 146 205 157 q 279 134 255 134"},"d":{"ha":565,"x_min":26,"x_max":524,"o":"m 255 -8 l 255 -8 q 169 12 210 -8 q 95 66 127 31 q 45 147 63 101 q 26 243 26 192 l 26 243 q 45 337 26 292 q 96 416 63 381 q 169 470 128 450 q 255 490 210 490 l 255 490 q 340 471 303 490 l 340 471 q 377 444 360 460 l 377 444 l 377 642 q 380 679 377 661 q 397 707 382 696 q 449 718 412 718 l 449 718 q 502 708 486 718 q 521 680 517 697 q 524 643 524 663 l 524 643 l 524 67 q 521 31 524 48 q 502 2 517 13 q 450 -9 486 -9 l 450 -9 q 399 2 416 -9 q 377 36 382 13 l 377 36 l 377 38 q 341 12 361 23 l 341 12 q 255 -8 305 -8 m 275 140 l 275 140 q 324 154 302 140 q 359 190 345 167 q 372 241 372 213 l 372 241 q 359 293 372 270 q 324 328 346 315 q 274 341 302 341 l 274 341 q 225 328 247 341 q 190 293 202 315 q 177 241 177 270 l 177 241 q 190 190 177 213 q 226 154 203 167 q 275 140 249 140"},"e":{"ha":537,"x_min":23,"x_max":514,"o":"m 289 -18 l 289 -18 q 169 5 219 -18 q 86 66 118 28 q 39 149 54 103 q 23 241 23 195 l 23 241 q 57 374 23 316 q 151 466 91 432 q 289 499 211 499 l 289 499 q 390 481 347 499 q 460 433 432 462 q 501 369 487 403 q 514 304 514 335 l 514 304 q 488 223 514 249 q 420 196 461 196 l 420 196 l 182 196 q 201 152 184 170 q 242 124 217 134 q 295 114 267 114 l 295 114 q 337 117 319 114 q 368 124 355 119 q 392 133 381 128 q 412 140 403 137 q 428 144 420 143 l 428 144 q 456 136 443 145 q 478 107 468 126 l 478 107 q 488 86 485 96 q 490 66 490 76 l 490 66 q 466 23 490 42 q 397 -7 441 4 q 289 -18 352 -18 m 182 278 l 182 278 l 340 278 q 364 284 356 278 q 371 305 371 289 l 371 305 q 360 337 371 323 q 331 358 349 350 q 288 365 312 365 l 288 365 q 233 353 257 365 q 196 321 209 341 q 182 278 182 301"}," ":{"ha":241,"x_min":0,"x_max":0,"o":""}},"familyName":"Fredoka","ascender":974,"descender":-236,"underlinePosition":-100,"underlineThickness":50,"boundingBox":{"yMin":-232,"xMin":-116,"yMax":986,"xMax":1135},"resolution":1000,"original_font_information":{"format":0,"copyright":"Fredoka, SIL Open Font License 1.1","fontFamily":"Fredoka"}};
+
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const canvas = document.getElementById("stage");
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
+} catch (e) { failSoft(); throw e; }
+renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 0.95;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 400);
+const C = (h) => new THREE.Color(h);
+const HORIZON = C("#8DB2F4");
+scene.fog = new THREE.Fog(HORIZON, 60, 160);
+
+/* ---------- Céu: imagem de fundo pintada na hora (o vidro e a água refletem ela) ---------- */
+function paintSky(stops, glow) {
+  const W = 2048, H = 1024, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+  const g = cv.getContext("2d");
+  const lin = g.createLinearGradient(0, 0, 0, H);
+  stops.forEach(([k, c]) => lin.addColorStop(k, c));
+  g.fillStyle = lin; g.fillRect(0, 0, W, H);
+  // brilho suave perto do horizonte (lado esquerdo da cena)
+  const rg = g.createRadialGradient(W * 0.68, H * 0.47, 0, W * 0.68, H * 0.47, H * 0.5);
+  rg.addColorStop(0, `rgba(255,244,222,${glow})`); rg.addColorStop(1, "rgba(255,244,222,0)");
+  g.fillStyle = rg; g.fillRect(0, 0, W, H);
+  // faixas de nuvem fininhas
+  g.globalAlpha = 0.10; g.fillStyle = "#ffffff";
+  for (let i = 0; i < 5; i++) { const y = H * (0.40 + i * 0.016); g.beginPath(); g.ellipse(W * (0.2 + i * 0.17), y, W * 0.22, H * 0.006, 0, 0, Math.PI * 2); g.fill(); }
+  g.globalAlpha = 1;
+  const tex = new THREE.CanvasTexture(cv);
+  tex.mapping = THREE.EquirectangularReflectionMapping; tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+scene.background = paintSky([[0, "#0F2A86"], [0.3, "#1B3DA6"], [0.44, "#3563CF"], [0.485, "#6F97EA"], [0.5, "#9DBEF7"], [0.515, "#3A5FB8"], [0.6, "#14307E"], [1, "#081440"]], 0.35);
+// O vidro reflete um céu mais claro que o do fundo, para as letras brilharem em vez de escurecer.
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromEquirectangular(paintSky([[0, "#8FAEF5"], [0.35, "#A9C3FF"], [0.48, "#E4EEFF"], [0.5, "#FFFFFF"], [0.53, "#7D9FE6"], [1, "#2E52AE"]], 0.9)).texture;
+
+/* ---------- Luzes ---------- */
+scene.add(new THREE.HemisphereLight(0xcfe0ff, 0x0b1a4a, 0.9));
+const key = new THREE.DirectionalLight(0xfff4e6, 2.0); key.position.set(-6, 9, 8); scene.add(key);
+const rim = new THREE.DirectionalLight(0x9cc2ff, 1.6); rim.position.set(5, 4, -8); scene.add(rim);
+
+/* ---------- Água espelhada (Reflector do three.js, adaptado) ---------- */
+class Reflector extends THREE.Mesh {
+  constructor(geometry, opts) {
+    super(geometry);
+    const scope = this, virtualCamera = new THREE.PerspectiveCamera();
+    const plane = new THREE.Plane(), normal = new THREE.Vector3(), wp = new THREE.Vector3(), cp = new THREE.Vector3();
+    const rot = new THREE.Matrix4(), look = new THREE.Vector3(), clip = new THREE.Vector4(), view = new THREE.Vector3(), target = new THREE.Vector3(), q = new THREE.Vector4();
+    const textureMatrix = new THREE.Matrix4();
+    const rt = new THREE.WebGLRenderTarget(opts.size, opts.size, { samples: 4, type: THREE.HalfFloatType });
+    this.renderTarget = rt;
+    const mat = new THREE.ShaderMaterial({ uniforms: THREE.UniformsUtils.clone(opts.shader.uniforms), vertexShader: opts.shader.vertexShader, fragmentShader: opts.shader.fragmentShader, fog: false });
+    mat.uniforms.tDiffuse.value = rt.texture; mat.uniforms.textureMatrix.value = textureMatrix;
+    this.material = mat;
+    this.onBeforeRender = (r, s, cam) => {
+      wp.setFromMatrixPosition(scope.matrixWorld); cp.setFromMatrixPosition(cam.matrixWorld);
+      rot.extractRotation(scope.matrixWorld); normal.set(0, 0, 1).applyMatrix4(rot);
+      view.subVectors(wp, cp); if (view.dot(normal) > 0) return;
+      view.reflect(normal).negate().add(wp);
+      rot.extractRotation(cam.matrixWorld); look.set(0, 0, -1).applyMatrix4(rot).add(cp);
+      target.subVectors(wp, look).reflect(normal).negate().add(wp);
+      virtualCamera.position.copy(view); virtualCamera.up.set(0, 1, 0).applyMatrix4(rot).reflect(normal);
+      virtualCamera.lookAt(target); virtualCamera.far = cam.far; virtualCamera.updateMatrixWorld();
+      virtualCamera.projectionMatrix.copy(cam.projectionMatrix);
+      textureMatrix.set(0.5,0,0,0.5, 0,0.5,0,0.5, 0,0,0.5,0.5, 0,0,0,1);
+      textureMatrix.multiply(virtualCamera.projectionMatrix).multiply(virtualCamera.matrixWorldInverse).multiply(scope.matrixWorld);
+      plane.setFromNormalAndCoplanarPoint(normal, wp).applyMatrix4(virtualCamera.matrixWorldInverse);
+      clip.set(plane.normal.x, plane.normal.y, plane.normal.z, plane.constant);
+      const p = virtualCamera.projectionMatrix.elements;
+      q.x = (Math.sign(clip.x) + p[8]) / p[0]; q.y = (Math.sign(clip.y) + p[9]) / p[5]; q.z = -1; q.w = (1 + p[10]) / p[14];
+      clip.multiplyScalar(2 / clip.dot(q));
+      p[2] = clip.x; p[6] = clip.y; p[10] = clip.z + 1 - 0.003; p[14] = clip.w;
+      scope.visible = false;
+      const cur = r.getRenderTarget();
+      r.setRenderTarget(rt); r.state.buffers.depth.setMask(true); if (r.autoClear === false) r.clear();
+      r.render(s, virtualCamera);
+      r.setRenderTarget(cur);
+      scope.visible = true;
+    };
+  }
+}
+const waterShader = {
+  uniforms: { tDiffuse: { value: null }, textureMatrix: { value: null }, time: { value: 0 }, tint: { value: C("#A8C2F7") }, deep: { value: C("#07164A") }, haze: { value: HORIZON } },
+  vertexShader: `uniform mat4 textureMatrix; varying vec4 vUv; varying vec3 vPos;
+    void main(){ vUv = textureMatrix * vec4(position, 1.0); vPos = (modelMatrix * vec4(position, 1.0)).xyz; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+  fragmentShader: `uniform sampler2D tDiffuse; uniform float time; uniform vec3 tint, deep, haze; varying vec4 vUv; varying vec3 vPos;
+    void main(){
+      vec2 p = vPos.xz;
+      vec2 rip = vec2(sin(p.y*2.1 + time*1.4) + 0.6*sin(p.x*1.3 - time*0.9 + p.y*0.7),
+                      cos(p.x*1.7 + time*1.1) + 0.6*sin(p.y*2.9 + time*0.7));
+      float dist = length(vPos.xz - vec2(0.0, 6.0));
+      float amp = 0.006 + 0.010 * smoothstep(2.0, 12.0, vPos.z);
+      vec4 uv = vUv; uv.xy += rip * amp * uv.w;
+      vec3 refl = texture2DProj(tDiffuse, uv).rgb;
+      vec3 col = mix(deep, refl * tint, 0.7);
+      float far = smoothstep(20.0, 120.0, -vPos.z + 10.0);
+      col = mix(col, haze * 0.9, far * 0.55);
+      
+      gl_FragColor = vec4(col, 1.0);
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+    }`
+};
+const water = new Reflector(new THREE.PlaneGeometry(400, 400), { size: 1024, shader: waterShader });
+water.rotation.x = -Math.PI / 2;
+scene.add(water);
+
+/* ---------- Letras de vidro ---------- */
+function glyphShapes(g, size, res) {
+  const s = size / res, path = new THREE.ShapePath(), o = g.o.split(" ");
+  for (let i = 0; i < o.length;) {
+    const a = o[i++];
+    if (a === "m") path.moveTo(o[i++] * s, o[i++] * s);
+    else if (a === "l") path.lineTo(o[i++] * s, o[i++] * s);
+    else if (a === "q") { const x = o[i++] * s, y = o[i++] * s, cx = o[i++] * s, cy = o[i++] * s; path.quadraticCurveTo(cx, cy, x, y); }
+    else if (a === "b") { const x = o[i++] * s, y = o[i++] * s, c1x = o[i++] * s, c1y = o[i++] * s, c2x = o[i++] * s, c2y = o[i++] * s; path.bezierCurveTo(c1x, c1y, c2x, c2y, x, y); }
+  }
+  return path.toShapes();
+}
+const glass = new THREE.MeshPhysicalMaterial({
+  color: 0xe2ecff, metalness: 0, roughness: 0.04, transmission: 0.96, thickness: 1.0, ior: 1.45,
+  attenuationColor: new THREE.Color("#6F9BF5"), attenuationDistance: 1.5,
+  clearcoat: 1, clearcoatRoughness: 0.05, iridescence: 0.35, iridescenceIOR: 1.3, envMapIntensity: 2.0, specularIntensity: 1
+});
+const WORD = "Acalanta", SIZE = 1.6, DEPTH = 0.6, GAP = 0.03;
+const word = new THREE.Group(); scene.add(word);
+const letters = [];
+let pen = 0;
+for (const ch of WORD) {
+  const g = FONT.glyphs[ch], s = SIZE / FONT.resolution;
+  const geo = new THREE.ExtrudeGeometry(glyphShapes(g, SIZE, FONT.resolution), { depth: DEPTH, curveSegments: 14, bevelEnabled: true, bevelThickness: 0.1, bevelSize: 0.055, bevelSegments: 6 });
+  geo.translate(0, 0, -DEPTH / 2); geo.computeBoundingBox(); geo.computeVertexNormals();
+  const m = new THREE.Mesh(geo, glass);
+  m.position.x = pen;
+  word.add(m);
+  letters.push({ m, ch, top: geo.boundingBox.max.y, cx: pen + (g.x_min + g.x_max) / 2 * s });
+  pen += g.ha * s + GAP;
+}
+const wordW = pen - GAP;
+letters.forEach(l => { l.m.position.x -= wordW / 2; l.cx -= wordW / 2; });
+const WORD_Y = -0.18; // as letras ficam um pouco "dentro" da água
+word.position.y = WORD_Y;
+
+/* ---------- Panda ---------- */
+function makePanda() {
+  const white = new THREE.MeshPhysicalMaterial({ color: 0xf8f7f2, roughness: 0.55, sheen: 1, sheenColor: new THREE.Color(0xffffff), sheenRoughness: 0.6, clearcoat: 0.25, envMapIntensity: 0.9 });
+  const black = new THREE.MeshPhysicalMaterial({ color: 0x1c1e26, roughness: 0.5, sheen: 0.6, sheenColor: new THREE.Color(0x6677aa), envMapIntensity: 0.8 });
+  const pink = new THREE.MeshStandardMaterial({ color: 0xf6a6b2, roughness: 0.7, transparent: true, opacity: 0.85 });
+  const shine = new THREE.MeshBasicMaterial({ color: 0xffffff });
+  const S = (r, w = 32, h = 24) => new THREE.SphereGeometry(r, w, h);
+  const P = new THREE.Group();
+  const add = (geo, mat, x, y, z, sx = 1, sy = 1, sz = 1, parent = P) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.scale.set(sx, sy, sz); parent.add(m); return m; };
+  // corpo e barriga
+  add(S(0.34), white, 0, 0.33, 0, 1, 1.02, 0.95);
+  add(S(0.36), black, 0, 0.27, -0.02, 1.02, 0.42, 0.97); // faixa preta do ombro, como panda de verdade
+  // pernas penduradas para a frente
+  [-1, 1].forEach(sd => {
+    const leg = add(new THREE.CapsuleGeometry(0.1, 0.16, 8, 16), black, sd * 0.16, 0.08, 0.22);
+    leg.rotation.x = Math.PI / 2.4;
+    add(S(0.06, 16, 12), new THREE.MeshStandardMaterial({ color: 0xe9c8cf, roughness: 0.8 }), sd * 0.16, 0.0, 0.36, 1, 1, 0.5); // almofadinha do pé
+  });
+  // braço esquerdo apoiado
+  const armL = new THREE.Group(); armL.position.set(-0.29, 0.46, 0.02); P.add(armL);
+  const aL = add(new THREE.CapsuleGeometry(0.085, 0.2, 8, 16), black, 0, -0.14, 0.04, 1, 1, 1, armL); aL.rotation.z = -0.35; aL.rotation.x = -0.4;
+  // braço direito acenando (gira no ombro)
+  const armR = new THREE.Group(); armR.position.set(0.29, 0.5, 0.02); P.add(armR);
+  const aR = add(new THREE.CapsuleGeometry(0.085, 0.22, 8, 16), black, 0, 0.15, 0, 1, 1, 1, armR);
+  add(S(0.1, 20, 16), black, 0, 0.3, 0, 1, 1, 1, armR);
+  armR.rotation.z = -2.4;
+  // cabeça
+  const head = new THREE.Group(); head.position.set(0, 0.82, 0.02); P.add(head);
+  add(S(0.31, 40, 32), white, 0, 0, 0, 1.08, 0.97, 1, head);
+  [-1, 1].forEach(sd => {
+    add(S(0.105), black, sd * 0.23, 0.22, -0.04, 1, 1, 0.75, head);              // orelhas
+    const patch = add(S(0.085), black, sd * 0.115, 0.02, 0.255, 1, 1.32, 0.55, head); patch.rotation.z = sd * 0.55; // manchas dos olhos
+    head.userData["eye" + sd] = add(S(0.036, 20, 16), shine, sd * 0.108, 0.035, 0.3, 1, 1, 0.6, head);         // brilho do olho
+    add(S(0.024, 16, 12), black, sd * 0.11, 0.03, 0.315, 1, 1, 0.5, head);                                      // pupila
+    add(S(0.045, 16, 12), pink, sd * 0.2, -0.09, 0.24, 1, 0.7, 0.4, head);                                      // bochechas
+  });
+  add(S(0.045, 16, 12), black, 0, -0.06, 0.305, 1.35, 0.85, 0.8, head);              // focinho
+  add(new THREE.TorusGeometry(0.035, 0.01, 8, 20, Math.PI), black, 0, -0.115, 0.29, 1, 1, 1, head).rotation.z = Math.PI; // sorriso
+  P.userData = { armR, head };
+  return P;
+}
+const panda = makePanda();
+const lIdx = WORD.indexOf("l");
+const seat = letters[lIdx];
+const PANDA_SCALE = 0.95;
+panda.scale.setScalar(PANDA_SCALE);
+const PANDA_REST = new THREE.Vector3(seat.cx, WORD_Y + seat.top - 0.06, 0.04);
+panda.position.copy(PANDA_REST);
+scene.add(panda);
+
+/* ---------- Rio de brilhos ---------- */
+function makeSparkles(n) {
+  const geo = new THREE.BufferGeometry();
+  const seed = new Float32Array(n * 4), pos = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) { seed.set([Math.random(), (Math.random() * 2 - 1) * Math.pow(Math.random(), 0.6), 0.5 + Math.random(), Math.random()], i * 4); }
+  geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute("seed", new THREE.BufferAttribute(seed, 4));
+  geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 100);
+  const mat = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false,
+    uniforms: { time: { value: 0 }, pr: { value: renderer.getPixelRatio() }, reveal: { value: 0 } },
+    vertexShader: `attribute vec4 seed; uniform float time, pr, reveal; varying float vA;
+      void main(){
+        float t = fract(seed.x + time * seed.z * 0.018);
+        float x = mix(-20.0, 20.0, t);
+        float b = seed.y;
+        float z = 3.0 + sin(x * 0.26 + time * 0.22) * 1.6 + b * (1.0 + 0.7 * sin(x * 0.45 + seed.w * 6.28));
+        float crest = max(0.0, sin(x * 0.55 - time * 0.8 + seed.w * 2.0));
+        float y = 0.03 + crest * 0.25 * (1.0 - abs(b)) * seed.w + abs(b) * 0.02;
+        vec4 mv = modelViewMatrix * vec4(x, y, z, 1.0);
+        gl_Position = projectionMatrix * mv;
+        float tw = 0.5 + 0.5 * sin(time * (1.2 + seed.w * 3.0) + seed.w * 40.0);
+        gl_PointSize = (2.0 + seed.w * seed.w * 7.0) * pr * (16.0 / -mv.z);
+        float core = 0.8 + 1.3 * exp(-pow(x + 1.0, 2.0) / 50.0);
+        vA = tw * core * (1.0 - smoothstep(13.0, 20.0, abs(x))) * (1.0 - abs(b) * 0.55) * reveal;
+      }`,
+    fragmentShader: `varying float vA; void main(){ float d = length(gl_PointCoord - 0.5); float a = smoothstep(0.5, 0.0, d); a *= a; gl_FragColor = vec4(vec3(0.86, 0.93, 1.0), a * vA); }`
+  });
+  return new THREE.Points(geo, mat);
+}
+const sparkles = makeSparkles(innerWidth < 700 ? 3600 : 6000);
+scene.add(sparkles);
+
+// Estrelinhas no alto do céu
+const stars = (() => {
+  const n = 220, p = new Float32Array(n * 3), s = new Float32Array(n);
+  for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI - Math.PI, el = 0.25 + Math.random() * 0.6; p.set([Math.cos(a) * 120 * Math.cos(el), Math.sin(el) * 120, Math.sin(a) * 120 * Math.cos(el)], i * 3); s[i] = Math.random(); }
+  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(p, 3)); g.setAttribute("s", new THREE.BufferAttribute(s, 1));
+  const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, uniforms: { time: { value: 0 }, pr: { value: renderer.getPixelRatio() } },
+    vertexShader: `attribute float s; uniform float time, pr; varying float vA; void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mv; gl_PointSize = (1.0 + s * 2.2) * pr; vA = (0.35 + 0.65 * (0.5 + 0.5 * sin(time * (0.8 + s * 2.0) + s * 30.0))) * smoothstep(20.0, 60.0, position.y); }`,
+    fragmentShader: `varying float vA; void main(){ float d = length(gl_PointCoord - 0.5); gl_FragColor = vec4(1.0, 0.97, 0.9, smoothstep(0.5, 0.1, d) * vA * 0.8); }` });
+  return new THREE.Points(g, m);
+})();
+scene.add(stars);
+
+/* ---------- Câmera: enquadra a palavra em qualquer tela ---------- */
+const camBase = new THREE.Vector3(), lookAt = new THREE.Vector3(0, 0.95, 0);
+function fit() {
+  const w = innerWidth, h = innerHeight, aspect = w / h;
+  renderer.setSize(w, h, false);
+  camera.aspect = aspect;
+  camera.fov = aspect < 0.8 ? 36 : 30;
+  camera.updateProjectionMatrix();
+  const t = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+  const needW = (wordW / 2 * (aspect < 0.8 ? 1.04 : 1.3)) / (t * aspect);
+  const needH = 2.4 / t;
+  const d = Math.max(needW, needH, 9);
+  camBase.set(0, 0.55 + d * 0.02, d);
+  lookAt.set(0, aspect < 0.8 ? 0.55 : 0.45, 0);
+  sparkles.material.uniforms.pr.value = renderer.getPixelRatio();
+}
+addEventListener("resize", fit); fit();
+
+/* ---------- Texto "canção de" preso à palavra 3D ---------- */
+const scriptEl = document.getElementById("script"), bottomEl = document.getElementById("bottom");
+const anchor = new THREE.Vector3();
+function placeScript() {
+  anchor.set(letters[0].m.position.x + 0.05, WORD_Y + SIZE * 0.98, 0.3).project(camera);
+  const x = (anchor.x * 0.5 + 0.5) * innerWidth, y = (-anchor.y * 0.5 + 0.5) * innerHeight;
+  scriptEl.style.left = Math.max(16, x) + "px";
+  scriptEl.style.top = (y - scriptEl.offsetHeight) + "px";
+}
+
+/* ---------- Animação de entrada ---------- */
+const easeOutBack = t => { const c1 = 1.5, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); };
+const easeOutCubic = t => 1 - Math.pow(1 - t, 3);
+const bounce = t => { const n = 7.5625, d = 2.75; if (t < 1 / d) return n * t * t; if (t < 2 / d) return n * (t -= 1.5 / d) * t + 0.75; if (t < 2.5 / d) return n * (t -= 2.25 / d) * t + 0.9375; return n * (t -= 2.625 / d) * t + 0.984375; };
+const clamp01 = v => Math.min(1, Math.max(0, v));
+let t0 = performance.now(), leaving = false, leaveT = 0;
+const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
+addEventListener("pointermove", e => { pointer.tx = e.clientX / innerWidth - 0.5; pointer.ty = e.clientY / innerHeight - 0.5; });
+
+function frame(now) {
+  const T = reduce ? 99 : (now - t0) / 1000;
+  const time = now / 1000;
+  // letras sobem da água, uma de cada vez
+  letters.forEach((l, i) => {
+    const k = clamp01((T - 0.35 - i * 0.12) / 1.0);
+    l.m.position.y = (easeOutBack(k) - 1) * 2.2;
+    l.m.rotation.x = (1 - easeOutCubic(k)) * 0.5;
+    l.m.position.y += Math.sin(time * 0.9 + i * 0.6) * 0.025 * k; // boia de leve
+  });
+  // panda cai em cima do "l" e começa a acenar
+  const pk = clamp01((T - 1.75) / 0.9);
+  const lBob = letters[lIdx].m.position.y;
+  panda.visible = T > 1.75;
+  panda.position.set(PANDA_REST.x, PANDA_REST.y + lBob + (1 - bounce(pk)) * 4.5, PANDA_REST.z);
+  const { armR, head } = panda.userData;
+  const wave = clamp01((T - 2.7) / 0.5);
+  armR.rotation.z = -2.4 + wave * (Math.sin(time * 6) * 0.38) - (1 - wave) * 0.0;
+  head.rotation.z = Math.sin(time * 1.3) * 0.08 * wave;
+  head.rotation.y = Math.sin(time * 0.7) * 0.12;
+  const blink = (Math.sin(time * 0.9) > 0.985) ? 0.15 : 1;
+  head.userData["eye-1"].scale.y = blink; head.userData["eye1"].scale.y = blink;
+  panda.rotation.y = -0.15 + Math.sin(time * 0.5) * 0.06;
+  // brilhos e água
+  sparkles.material.uniforms.time.value = time;
+  sparkles.material.uniforms.reveal.value = clamp01((T - 0.6) / 2.0);
+  stars.material.uniforms.time.value = time;
+  water.material.uniforms.time.value = time;
+  // câmera: aproximação inicial + balanço suave + mouse
+  pointer.x += (pointer.tx - pointer.x) * 0.04; pointer.y += (pointer.ty - pointer.y) * 0.04;
+  const intro = easeOutCubic(clamp01(T / 3.2));
+  camera.position.set(
+    camBase.x + Math.sin(time * 0.15) * 0.6 + pointer.x * 1.6,
+    camBase.y + (1 - intro) * 1.2 - pointer.y * 0.3,
+    camBase.z * (1.18 - 0.18 * intro)
+  );
+  if (leaving) {
+    const lk = easeOutCubic(clamp01((now - leaveT) / 1600));
+    camera.position.lerp(new THREE.Vector3(panda.position.x, panda.position.y + 0.6, 3.2), lk);
+  }
+  camera.lookAt(lookAt);
+  renderer.render(scene, camera);
+  placeScript();
+  if (T > 1.3) scriptEl.classList.add("on");
+  if (T > 3.0) bottomEl.classList.add("on");
+  requestAnimationFrame(frame);
+}
+
+// Primeiro quadro pronto: mostra a cena
+renderer.compile(scene, camera);
+window.__sceneReady = true; clearTimeout(window.__fallbackTimer);
+canvas.classList.add("on");
+t0 = performance.now();
+requestAnimationFrame(frame);
+
+/* ---------- Som de caixinha de música ao tocar em "Começar" ---------- */
+let actx = null;
+function chime() {
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === "suspended") actx.resume();
+    const notes = [72, 76, 79, 84, 79, 88], t = actx.currentTime + 0.05;
+    const out = actx.createGain(); out.gain.value = 0.25; out.connect(actx.destination);
+    notes.forEach((m, i) => {
+      const f = 440 * Math.pow(2, (m - 69) / 12), st = t + i * 0.16;
+      const g = actx.createGain(); g.connect(out);
+      g.gain.setValueAtTime(0.0001, st); g.gain.exponentialRampToValueAtTime(0.5, st + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, st + 1.8);
+      [[1, 1], [2, 0.3], [3, 0.08], [4.2, 0.05]].forEach(([k, a]) => { const o = actx.createOscillator(); o.frequency.value = f * k; const og = actx.createGain(); og.gain.value = a; o.connect(og); og.connect(g); o.start(st); o.stop(st + 1.9); });
+    });
+  } catch (e) {}
+}
+const veil = document.getElementById("veil"), replay = document.getElementById("replay");
+document.getElementById("start").addEventListener("click", () => {
+  chime();
+  leaving = true; leaveT = performance.now();
+  bottomEl.classList.remove("on"); scriptEl.classList.remove("on");
+  setTimeout(() => veil.classList.add("on"), 900);
+  setTimeout(() => { if (window.NEXT_URL) location.href = window.NEXT_URL; else replay.hidden = false; }, 2100);
+});
+document.getElementById("again").addEventListener("click", () => {
+  replay.hidden = true; veil.classList.remove("on"); leaving = false; t0 = performance.now();
+});
+
+function failSoft() { document.getElementById("fallback").hidden = false; document.getElementById("bottom").classList.add("on"); }
+</script>
+</body>
+</html>
