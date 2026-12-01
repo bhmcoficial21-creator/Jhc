@@ -38,7 +38,7 @@ body{background:linear-gradient(180deg,var(--sky-top) 0%,var(--sky-mid) 38%,var(
 .script.on{opacity:1;transform:none}
 .bottom{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + clamp(28px,7vh,64px));display:flex;flex-direction:column;align-items:center;gap:16px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));text-align:center;opacity:0;transform:translateY(16px);transition:opacity 1s ease,transform 1s ease}
 .bottom.on{opacity:1;transform:none}
-.tagline{font-size:clamp(16px,2.4vw,21px);font-weight:500;color:var(--ink-soft);max-width:30em;text-shadow:0 1px 12px rgba(5,15,50,.6);text-wrap:balance}
+.tagline{font-size:clamp(16px,2.4vw,21px);font-weight:500;color:var(--ink-soft);max-width:36em;text-shadow:0 1px 12px rgba(5,15,50,.6);text-wrap:balance}
 .start{pointer-events:auto;display:inline-flex;align-items:center;gap:12px;padding:15px 30px 15px 18px;border-radius:999px;border:1px solid var(--glass-line);background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:var(--ink);font:600 1.15rem var(--f-round);cursor:pointer;box-shadow:0 12px 40px -12px rgba(5,15,60,.6),inset 0 1px 0 rgba(255,255,255,.35);transition:transform .2s ease,background .2s ease}
 .start:hover{transform:translateY(-2px);background:rgba(255,255,255,.24)}
 .start:focus-visible{outline:3px solid var(--moon);outline-offset:4px}
@@ -61,7 +61,7 @@ body{background:linear-gradient(180deg,var(--sky-top) 0%,var(--sky-mid) 38%,var(
 <div class="ui">
   <div class="script" id="script">canção de</div>
   <div class="bottom" id="bottom">
-    <p class="tagline">Sons, canções e calma para o seu bebê, do primeiro choro ao último bocejo.</p>
+    <p class="tagline">Sons, canções e um abraço que embala o seu bebê, do primeiro choro ao último bocejo.</p>
     <button class="start" id="start" type="button">
       <span class="paw" aria-hidden="true"><svg viewBox="0 0 24 24" fill="#1d1f27"><ellipse cx="12" cy="15.5" rx="5" ry="4.2"/><circle cx="6" cy="9.5" r="2.1"/><circle cx="10" cy="6.5" r="2.1"/><circle cx="14" cy="6.5" r="2.1"/><circle cx="18" cy="9.5" r="2.1"/></svg></span>
       Começar
@@ -106,6 +106,7 @@ renderer.outputColorSpace = THREE.SRGBColorSpace;
 
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 400);
+camera.layers.enable(1);
 const C = (h) => new THREE.Color(h);
 const HORIZON = C("#8DB2F4");
 scene.fog = new THREE.Fog(HORIZON, 60, 160);
@@ -242,50 +243,111 @@ const WORD_Y = -0.18; // as letras ficam um pouco "dentro" da água
 word.position.y = WORD_Y;
 
 /* ---------- Panda ---------- */
+/* Panda com pelo de verdade: cada parte vira várias "cascas" com fios (técnica de shell fur). */
+function makeFurTexture() {
+  const N = 256, data = new Uint8Array(N * N * 4);
+  for (let i = 0; i < N * N; i++) {
+    const x = i % N, y = (i / N) | 0;
+    const clump = 0.5 + 0.5 * Math.sin(x * 0.21) * Math.sin(y * 0.19 + Math.sin(x * 0.05) * 2.0); // tufos
+    const v = Math.pow(Math.random(), 0.55) * (0.65 + 0.35 * clump);
+    data[i * 4] = data[i * 4 + 1] = data[i * 4 + 2] = Math.min(255, v * 255); data[i * 4 + 3] = 255;
+  }
+  const t = new THREE.DataTexture(data, N, N); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.needsUpdate = true;
+  return t;
+}
+const FUR_TEX = makeFurTexture();
+const FUR_SHELLS = []; // usado para aliviar o pelo em aparelhos lentos
+function mergeParts(parts) {
+  let vc = 0, ic = 0; parts.forEach(p => { vc += p.geo.attributes.position.count; ic += p.geo.index.count; });
+  const pos = new Float32Array(vc * 3), nor = new Float32Array(vc * 3), uv = new Float32Array(vc * 2), idx = new Uint32Array(ic);
+  const nm = new THREE.Matrix3(), v = new THREE.Vector3(); let vo = 0, io = 0;
+  parts.forEach(({ geo, m }) => {
+    const P = geo.attributes.position, Nn = geo.attributes.normal, U = geo.attributes.uv, I = geo.index; nm.getNormalMatrix(m);
+    for (let i = 0; i < P.count; i++) {
+      v.fromBufferAttribute(P, i).applyMatrix4(m); pos.set([v.x, v.y, v.z], (vo + i) * 3);
+      v.fromBufferAttribute(Nn, i).applyMatrix3(nm).normalize(); nor.set([v.x, v.y, v.z], (vo + i) * 3);
+      uv.set([U.getX(i), U.getY(i)], (vo + i) * 2);
+    }
+    for (let i = 0; i < I.count; i++) idx[io + i] = I.getX(i) + vo;
+    vo += P.count; io += I.count;
+  });
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.BufferAttribute(pos, 3)); g.setAttribute("normal", new THREE.BufferAttribute(nor, 3)); g.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
+  g.setIndex(new THREE.BufferAttribute(idx, 1)); return g;
+}
+const part = (geo, x, y, z, sx = 1, sy = 1, sz = 1, rx = 0, ry = 0, rz = 0) => ({ geo, m: new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), new THREE.Vector3(sx, sy, sz)) });
+function furry(geo, color, len, rep, layers) {
+  const g = new THREE.Group();
+  for (let i = 0; i <= layers; i++) {
+    const L = i / layers;
+    const mat = new THREE.MeshStandardMaterial({ color, roughness: 0.95, metalness: 0, envMapIntensity: 0.55 });
+    mat.onBeforeCompile = sh => {
+      Object.assign(sh.uniforms, { uLayer: { value: L }, uLen: { value: len }, uFur: { value: FUR_TEX }, uRep: { value: rep } });
+      sh.vertexShader = "uniform float uLayer; uniform float uLen; varying vec2 vFurUv;\n" + sh.vertexShader.replace("#include <begin_vertex>",
+        "#include <begin_vertex>\n transformed += normal * uLen * uLayer; transformed.y -= uLen * 0.45 * uLayer * uLayer; vFurUv = uv;");
+      sh.fragmentShader = "uniform float uLayer; uniform sampler2D uFur; uniform vec2 uRep; varying vec2 vFurUv;\n" + sh.fragmentShader.replace("#include <color_fragment>",
+        "#include <color_fragment>\n float strand = texture2D(uFur, vFurUv * uRep).r;\n if (uLayer > 0.0 && strand < 0.08 + uLayer * 0.85) discard;\n diffuseColor.rgb *= mix(0.42, 1.06, smoothstep(0.0, 1.0, uLayer));");
+    };
+    mat.customProgramCacheKey = () => "fur-v1";
+    const mesh = new THREE.Mesh(geo, mat); mesh.renderOrder = i;
+    if (i % 4 !== 0) mesh.layers.set(1); // a água reflete só 1 de cada 4 camadas (mais leve)
+    if (i % 2 === 1) FUR_SHELLS.push(mesh);
+    g.add(mesh);
+  }
+  return g;
+}
 function makePanda() {
-  const white = new THREE.MeshPhysicalMaterial({ color: 0xf8f7f2, roughness: 0.55, sheen: 1, sheenColor: new THREE.Color(0xffffff), sheenRoughness: 0.6, clearcoat: 0.25, envMapIntensity: 0.9 });
-  const black = new THREE.MeshPhysicalMaterial({ color: 0x1c1e26, roughness: 0.5, sheen: 0.6, sheenColor: new THREE.Color(0x6677aa), envMapIntensity: 0.8 });
-  const pink = new THREE.MeshStandardMaterial({ color: 0xf6a6b2, roughness: 0.7, transparent: true, opacity: 0.85 });
-  const shine = new THREE.MeshBasicMaterial({ color: 0xffffff });
-  const S = (r, w = 32, h = 24) => new THREE.SphereGeometry(r, w, h);
+  const WHITE = 0xefebe2, BLACK = 0x17171c, LAYERS = innerWidth < 700 ? 10 : 16;
+  const S = r => new THREE.SphereGeometry(r, 36, 24), Cap = (r, l) => new THREE.CapsuleGeometry(r, l, 8, 18);
   const P = new THREE.Group();
+  // corpo (branco) e partes pretas: faixa dos ombros, pernas sentadas, braço esquerdo apoiado na barriga
+  P.add(furry(mergeParts([part(S(0.36), 0, 0.38, 0, 1, 1.12, 0.95)]), WHITE, 0.034, new THREE.Vector2(10, 7), LAYERS));
+  P.add(furry(mergeParts([
+    part(S(0.37), 0, 0.62, -0.01, 1.03, 0.36, 0.98),
+    part(S(0.17), -0.2, 0.17, 0.12, 1, 0.9, 1.15), part(S(0.17), 0.2, 0.17, 0.12, 1, 0.9, 1.15),
+    part(Cap(0.105, 0.14), -0.2, 0.11, 0.32, 1, 1, 1, 1.35, 0, 0), part(Cap(0.105, 0.14), 0.2, 0.11, 0.32, 1, 1, 1, 1.35, 0, 0),
+    part(Cap(0.1, 0.26), -0.31, 0.42, 0.14, 1, 1, 1, -0.55, 0, -0.35),
+  ]), BLACK, 0.03, new THREE.Vector2(10, 7), LAYERS));
+  // almofadinhas rosadas nas solas dos pés (sem pelo)
+  const padMat = new THREE.MeshPhysicalMaterial({ color: 0x3a2a2e, roughness: 0.55, clearcoat: 0.3 });
   const add = (geo, mat, x, y, z, sx = 1, sy = 1, sz = 1, parent = P) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.scale.set(sx, sy, sz); parent.add(m); return m; };
-  // corpo e barriga
-  add(S(0.34), white, 0, 0.33, 0, 1, 1.02, 0.95);
-  add(S(0.36), black, 0, 0.27, -0.02, 1.02, 0.42, 0.97); // faixa preta do ombro, como panda de verdade
-  // pernas penduradas para a frente
   [-1, 1].forEach(sd => {
-    const leg = add(new THREE.CapsuleGeometry(0.1, 0.16, 8, 16), black, sd * 0.16, 0.08, 0.22);
-    leg.rotation.x = Math.PI / 2.4;
-    add(S(0.06, 16, 12), new THREE.MeshStandardMaterial({ color: 0xe9c8cf, roughness: 0.8 }), sd * 0.16, 0.0, 0.36, 1, 1, 0.5); // almofadinha do pé
+    add(S(0.055), padMat, sd * 0.2, 0.09, 0.455, 1.15, 1, 0.35);
+    [-1.5, -0.5, 0.5, 1.5].forEach(k => add(S(0.022), padMat, sd * 0.2 + k * 0.038, 0.165 - Math.abs(k) * 0.012, 0.44, 1, 1, 0.5));
   });
-  // braço esquerdo apoiado
-  const armL = new THREE.Group(); armL.position.set(-0.29, 0.46, 0.02); P.add(armL);
-  const aL = add(new THREE.CapsuleGeometry(0.085, 0.2, 8, 16), black, 0, -0.14, 0.04, 1, 1, 1, armL); aL.rotation.z = -0.35; aL.rotation.x = -0.4;
   // braço direito acenando (gira no ombro)
-  const armR = new THREE.Group(); armR.position.set(0.29, 0.5, 0.02); P.add(armR);
-  const aR = add(new THREE.CapsuleGeometry(0.085, 0.22, 8, 16), black, 0, 0.15, 0, 1, 1, 1, armR);
-  add(S(0.1, 20, 16), black, 0, 0.3, 0, 1, 1, 1, armR);
-  armR.rotation.z = -2.4;
-  // cabeça
-  const head = new THREE.Group(); head.position.set(0, 0.82, 0.02); P.add(head);
-  add(S(0.31, 40, 32), white, 0, 0, 0, 1.08, 0.97, 1, head);
+  const armR = new THREE.Group(); armR.position.set(0.31, 0.62, 0.0); P.add(armR);
+  armR.add(furry(mergeParts([part(Cap(0.1, 0.24), 0, 0.17, 0), part(S(0.115), 0, 0.34, 0.01, 1, 1.05, 0.9)]), BLACK, 0.03, new THREE.Vector2(8, 5), LAYERS));
+  add(S(0.05), padMat, 0, 0.35, 0.095, 1.1, 1, 0.35, armR);
+  [-1, 0, 1].forEach(k => add(S(0.02), padMat, k * 0.04, 0.415 - Math.abs(k) * 0.01, 0.085, 1, 1, 0.5, armR));
+  armR.rotation.z = -0.55;
+  // cabeça: crânio + focinho (branco), orelhas + manchas dos olhos (preto)
+  const head = new THREE.Group(); head.position.set(0, 0.97, 0.03); P.add(head);
+  head.add(furry(mergeParts([part(S(0.32), 0, 0, 0, 1.1, 0.95, 1), part(S(0.15), 0, -0.085, 0.24, 1.15, 0.78, 0.9)]), WHITE, 0.03, new THREE.Vector2(10, 7), LAYERS));
+  head.add(furry(mergeParts([
+    part(S(0.11), -0.25, 0.23, -0.03, 1, 1, 0.62), part(S(0.11), 0.25, 0.23, -0.03, 1, 1, 0.62),
+    part(S(0.105), -0.122, 0.02, 0.25, 0.9, 1.3, 0.5, 0, 0, -0.62), part(S(0.105), 0.122, 0.02, 0.25, 0.9, 1.3, 0.5, 0, 0, 0.62),
+  ]), BLACK, 0.024, new THREE.Vector2(6, 4), LAYERS));
+  // olhos brilhantes, focinho e boca (sem pelo)
+  const eyeMat = new THREE.MeshPhysicalMaterial({ color: 0x0b0b10, roughness: 0.08, clearcoat: 1, clearcoatRoughness: 0.03, envMapIntensity: 1.1 });
+  const shine = new THREE.MeshBasicMaterial({ color: 0xffffff });
+  const noseMat = new THREE.MeshPhysicalMaterial({ color: 0x141418, roughness: 0.25, clearcoat: 1, clearcoatRoughness: 0.1 });
   [-1, 1].forEach(sd => {
-    add(S(0.105), black, sd * 0.23, 0.22, -0.04, 1, 1, 0.75, head);              // orelhas
-    const patch = add(S(0.085), black, sd * 0.115, 0.02, 0.255, 1, 1.32, 0.55, head); patch.rotation.z = sd * 0.55; // manchas dos olhos
-    head.userData["eye" + sd] = add(S(0.036, 20, 16), shine, sd * 0.108, 0.035, 0.3, 1, 1, 0.6, head);         // brilho do olho
-    add(S(0.024, 16, 12), black, sd * 0.11, 0.03, 0.315, 1, 1, 0.5, head);                                      // pupila
-    add(S(0.045, 16, 12), pink, sd * 0.2, -0.09, 0.24, 1, 0.7, 0.4, head);                                      // bochechas
+    const eye = new THREE.Group(); eye.position.set(sd * 0.12, 0.045, 0.322); head.add(eye);
+    add(S(0.043), eyeMat, 0, 0, 0, 1, 1.05, 0.75, eye);
+    add(S(0.013), shine, sd * -0.013, 0.016, 0.03, 1, 1, 1, eye);
+    add(S(0.006), shine, sd * 0.012, -0.012, 0.031, 1, 1, 1, eye);
+    head.userData["eye" + sd] = eye;
   });
-  add(S(0.045, 16, 12), black, 0, -0.06, 0.305, 1.35, 0.85, 0.8, head);              // focinho
-  add(new THREE.TorusGeometry(0.035, 0.01, 8, 20, Math.PI), black, 0, -0.115, 0.29, 1, 1, 1, head).rotation.z = Math.PI; // sorriso
+  add(S(0.047), noseMat, 0, -0.03, 0.395, 1.45, 0.92, 0.95, head);
+  const mouth = add(new THREE.TorusGeometry(0.034, 0.008, 8, 24, Math.PI), noseMat, 0, -0.1, 0.392, 1, 0.8, 1, head); mouth.rotation.z = Math.PI;
   P.userData = { armR, head };
   return P;
 }
 const panda = makePanda();
 const lIdx = WORD.indexOf("l");
 const seat = letters[lIdx];
-const PANDA_SCALE = 0.95;
+const PANDA_SCALE = 0.92;
 panda.scale.setScalar(PANDA_SCALE);
 const PANDA_REST = new THREE.Vector3(seat.cx, WORD_Y + seat.top - 0.06, 0.04);
 panda.position.copy(PANDA_REST);
@@ -373,7 +435,10 @@ let t0 = performance.now(), leaving = false, leaveT = 0;
 const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
 addEventListener("pointermove", e => { pointer.tx = e.clientX / innerWidth - 0.5; pointer.ty = e.clientY / innerHeight - 0.5; });
 
+let perfFrames = 0, perfStart = 0, perfChecked = false;
 function frame(now) {
+  // Se o aparelho estiver lento nos primeiros segundos, tira metade das camadas de pelo.
+  if (!perfChecked) { if (!perfStart) perfStart = now; perfFrames++; if (now - perfStart > 2500) { perfChecked = true; if (perfFrames / ((now - perfStart) / 1000) < 32) FUR_SHELLS.forEach(m => m.visible = false); } }
   const T = reduce ? 99 : (now - t0) / 1000;
   const time = now / 1000;
   // letras sobem da água, uma de cada vez
@@ -390,7 +455,7 @@ function frame(now) {
   panda.position.set(PANDA_REST.x, PANDA_REST.y + lBob + (1 - bounce(pk)) * 4.5, PANDA_REST.z);
   const { armR, head } = panda.userData;
   const wave = clamp01((T - 2.7) / 0.5);
-  armR.rotation.z = -2.4 + wave * (Math.sin(time * 6) * 0.38) - (1 - wave) * 0.0;
+  armR.rotation.z = -0.55 + wave * Math.sin(time * 6) * 0.35 - (1 - wave) * 1.6; // braço sobe e acena
   head.rotation.z = Math.sin(time * 1.3) * 0.08 * wave;
   head.rotation.y = Math.sin(time * 0.7) * 0.12;
   const blink = (Math.sin(time * 0.9) > 0.985) ? 0.15 : 1;
