@@ -17,6 +17,7 @@ html,body{height:100%;background:var(--bg);color:var(--fg);font-family:"Helvetic
 .layer video,.layer .fallback{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .fallback{background:var(--g)}
 .layer::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.78) 0%,rgba(0,0,0,.25) 55%,rgba(0,0,0,.55) 100%)}
+.balls{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}
 /* topo */
 header{position:absolute;z-index:5;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:22px 5vw;font-size:14px;letter-spacing:.08em;text-transform:uppercase}
 header b{font-weight:700}
@@ -53,6 +54,7 @@ nav button.active{color:#fff}
     <!-- From Uiverse.io by vinodjangid07 - https://uiverse.io/vinodjangid07/modern-tiger-48
          MIT License, Copyright (c) vinodjangid07 (Vinod Jangid) -->
     <div class="pf-search"><input placeholder="Search.." id="pfSearch" class="pf-search__input" name="text" type="text"></div></div></header>
+  <canvas class="balls" id="balls"></canvas>
   <div class="info" id="info"></div>
   <div class="count" id="count"></div>
   <nav id="nav"></nav>
@@ -178,6 +180,91 @@ go(0);
 addEventListener("keydown",e=>{ if(e.key==="ArrowRight")go((cur+1)%SECTIONS.length,1); if(e.key==="ArrowLeft")go((cur-1+SECTIONS.length)%SECTIONS.length,1);});
 // alguns navegadores bloqueiam autoplay até o 1º toque
 addEventListener("pointerdown",()=>layers[cur]&&layers[cur]._v&&layers[cur]._v.play().catch(()=>{}),{once:true});
+
+/* ===== BOLAS PASSANDO NO FUNDO =====
+   Futebol, vôlei, tênis e basquete atravessam a tela quicando e girando,
+   por trás do texto. Bolas maiores = mais perto (mais rápidas e mais embaixo). */
+(function(){
+  const cv=document.getElementById("balls"), cx=cv.getContext("2d");
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  let W=0,H=0,dpr=1;
+  function size(){dpr=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0);}
+  size(); addEventListener("resize",size);
+
+  const TYPES=["futebol","volei","tenis","basquete"];
+  function pent(x,y,r,a){cx.beginPath();for(let i=0;i<5;i++){const t=a+i*Math.PI*2/5;cx.lineTo(x+Math.cos(t)*r,y+Math.sin(t)*r);}cx.closePath();cx.fill();}
+  function drawBall(type,r,rot){
+    cx.save();cx.beginPath();cx.arc(0,0,r,0,7);cx.clip();
+    cx.rotate(rot);
+    if(type==="futebol"){
+      cx.fillStyle="#f5f5f2";cx.fillRect(-r,-r,2*r,2*r);
+      cx.fillStyle="#17171a";pent(0,0,r*.3,-Math.PI/2);
+      for(let i=0;i<5;i++){const t=-Math.PI/2+i*Math.PI*2/5+Math.PI/5;pent(Math.cos(t)*r*.92,Math.sin(t)*r*.92,r*.3,t+Math.PI);}
+      cx.strokeStyle="rgba(0,0,0,.35)";cx.lineWidth=r*.025;
+      for(let i=0;i<5;i++){const t=-Math.PI/2+i*Math.PI*2/5;cx.beginPath();cx.moveTo(Math.cos(t)*r*.3,Math.sin(t)*r*.3);cx.lineTo(Math.cos(t)*r*.66,Math.sin(t)*r*.66);cx.stroke();}
+    }else if(type==="volei"){
+      cx.fillStyle="#f6efd8";cx.fillRect(-r,-r,2*r,2*r);
+      for(let k=0;k<3;k++){cx.save();cx.rotate(k*Math.PI*2/3);
+        cx.lineWidth=r*.36;cx.strokeStyle=k%2?"#facc15":"#1d4ed8";cx.lineCap="butt";
+        cx.beginPath();cx.moveTo(-r*1.1,-r*.35);cx.bezierCurveTo(-r*.4,-r*.9,r*.3,r*.1,r*1.1,-r*.3);cx.stroke();
+        cx.lineWidth=r*.03;cx.strokeStyle="rgba(0,0,0,.4)";
+        cx.beginPath();cx.moveTo(-r*1.1,-r*.17);cx.bezierCurveTo(-r*.4,-r*.72,r*.3,r*.28,r*1.1,-r*.12);cx.stroke();
+        cx.restore();}
+    }else if(type==="tenis"){
+      cx.fillStyle="#c8e32c";cx.fillRect(-r,-r,2*r,2*r);
+      cx.strokeStyle="#f7fbe8";cx.lineWidth=r*.1;
+      cx.beginPath();cx.arc(-r*1.35,0,r*1.05,-1,1);cx.stroke();
+      cx.beginPath();cx.arc(r*1.35,0,r*1.05,Math.PI-1,Math.PI+1);cx.stroke();
+    }else{
+      cx.fillStyle="#e9691b";cx.fillRect(-r,-r,2*r,2*r);
+      cx.strokeStyle="#241108";cx.lineWidth=r*.05;
+      cx.beginPath();cx.moveTo(-r,0);cx.lineTo(r,0);cx.moveTo(0,-r);cx.lineTo(0,r);cx.stroke();
+      cx.beginPath();cx.arc(-r*1.3,0,r*.95,-.95,.95);cx.stroke();
+      cx.beginPath();cx.arc(r*1.3,0,r*.95,Math.PI-.95,Math.PI+.95);cx.stroke();
+    }
+    cx.restore();
+    // volume: sombra nas bordas + brilho (não gira com a bola)
+    cx.save();cx.beginPath();cx.arc(0,0,r,0,7);cx.clip();
+    let g=cx.createRadialGradient(-r*.35,-r*.4,r*.1,0,0,r);
+    g.addColorStop(0,"rgba(255,255,255,.38)");g.addColorStop(.45,"rgba(255,255,255,0)");g.addColorStop(1,"rgba(0,0,0,.6)");
+    cx.fillStyle=g;cx.fillRect(-r,-r,2*r,2*r);cx.restore();
+  }
+
+  let balls=[],last=performance.now(),spawnIn=300,n=0;
+  function spawn(){
+    const depth=.45+Math.random()*.55;             // 0.45 longe ... 1 perto
+    const r=(Math.min(W,H)*.075+Math.random()*Math.min(W,H)*.045)*depth*1.5;
+    const dir=Math.random()<.5?1:-1;
+    const floor=H*(.56+depth*.24);                 // mais perto = mais embaixo
+    balls.push({type:TYPES[n++%TYPES.length],r,depth,floor,
+      x:dir>0?-r*2:W+r*2,vx:dir*(110+Math.random()*90)*(.6+depth*.7),
+      y:floor-r-H*(.1+Math.random()*.25),vy:0,rot:0,g:H*1.6});
+  }
+  function frame(now){
+    const dt=Math.min(.05,(now-last)/1000);last=now;
+    spawnIn-=dt*1000; if(spawnIn<=0&&balls.length<7){spawn();spawnIn=1500+Math.random()*1400;}
+    cx.clearRect(0,0,W,H);
+    balls.sort((a,b)=>a.depth-b.depth);
+    for(const b of balls){
+      b.vy+=b.g*dt;b.y+=b.vy*dt;b.x+=b.vx*dt;
+      const ground=b.floor-b.r;
+      if(b.y>ground){b.y=ground;b.vy=-Math.abs(b.vy)*.82; if(Math.abs(b.vy)<H*.18)b.vy=-H*.55;}
+      b.rot+=b.vx/b.r*dt;
+      const h=Math.max(0,(ground-b.y)/(H*.4)), sh=Math.max(.25,1-h);
+      cx.globalAlpha=.55+b.depth*.45;
+      // sombra no chão
+      cx.save();cx.translate(b.x,b.floor+b.r*.05);cx.scale(1,.22);
+      const sg=cx.createRadialGradient(0,0,0,0,0,b.r*1.1);
+      sg.addColorStop(0,`rgba(0,0,0,${.55*sh})`);sg.addColorStop(1,"rgba(0,0,0,0)");
+      cx.fillStyle=sg;cx.beginPath();cx.arc(0,0,b.r*1.1*(.7+sh*.3),0,7);cx.fill();cx.restore();
+      cx.save();cx.translate(b.x,b.y);drawBall(b.type,b.r,b.rot);cx.restore();
+    }
+    cx.globalAlpha=1;
+    balls=balls.filter(b=>b.vx>0?b.x<W+b.r*3:b.x>-b.r*3);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
 </script>
 </body>
 </html>
