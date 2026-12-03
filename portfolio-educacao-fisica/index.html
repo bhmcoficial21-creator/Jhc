@@ -16,8 +16,17 @@ html,body{height:100%;background:var(--bg);color:var(--fg);font-family:"Helvetic
 .layer.on{z-index:1}
 .layer video,.layer .fallback{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .fallback{background:var(--g)}
-.layer::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.78) 0%,rgba(0,0,0,.25) 55%,rgba(0,0,0,.55) 100%)}
+.layer::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.86) 0%,rgba(0,0,0,.45) 40%,rgba(0,0,0,.2) 62%,rgba(0,0,0,.55) 100%)}
 .balls{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}
+/* imagem parada ganha vida: zoom lento + ondulação da água */
+.kenburns{animation:kb 18s ease-in-out infinite alternate;transform-origin:60% 50%}
+@keyframes kb{from{transform:scale(1.08) translate(0,0)}to{transform:scale(1.22) translate(-2.5%,-1.5%)}}
+.water{filter:url(#ripple)}
+.layer .caustics{position:absolute;inset:-10%;pointer-events:none;mix-blend-mode:screen;opacity:.35;background:
+ radial-gradient(40% 25% at 20% 30%,rgba(190,240,255,.55),transparent 70%),
+ radial-gradient(35% 22% at 70% 20%,rgba(160,225,255,.5),transparent 70%),
+ radial-gradient(45% 28% at 55% 70%,rgba(200,245,255,.45),transparent 70%);animation:cau 7s ease-in-out infinite alternate}
+@keyframes cau{from{transform:translate(-4%,-2%) scale(1)}to{transform:translate(5%,3%) scale(1.15)}}
 /* topo */
 header{position:absolute;z-index:5;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:22px 5vw;font-size:14px;letter-spacing:.08em;text-transform:uppercase}
 header b{font-weight:700}
@@ -31,7 +40,7 @@ header b{font-weight:700}
 .info{position:absolute;z-index:5;left:5vw;top:50%;transform:translateY(-50%);max-width:min(440px,88vw)}
 .info .tag{font-size:12px;letter-spacing:.2em;color:var(--accent);text-transform:uppercase;margin-bottom:14px}
 .info h1{font-size:clamp(34px,6vw,76px);line-height:1;letter-spacing:-.02em;text-transform:uppercase;font-weight:800}
-.info p{margin-top:18px;color:var(--muted);line-height:1.55;font-size:clamp(14px,1.5vw,17px)}
+.info p{margin-top:18px;color:#d8d5cd;text-shadow:0 1px 12px rgba(0,0,0,.9);line-height:1.55;font-size:clamp(14px,1.5vw,17px)}
 .info ul{list-style:none;padding:0;margin-top:22px;display:grid;gap:10px}
 .info li{display:flex;gap:12px;align-items:baseline;font-size:15px;border-top:1px solid rgba(255,255,255,.18);padding-top:10px}
 .info li span{color:var(--accent);font-weight:700;min-width:64px}
@@ -49,6 +58,9 @@ nav button.active{color:#fff}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="ripple" x="-5%" y="-5%" width="110%" height="110%">
+  <feTurbulence type="fractalNoise" baseFrequency="0.009 0.014" numOctaves="2" seed="3" result="n"><animate attributeName="baseFrequency" dur="14s" values="0.009 0.014;0.013 0.009;0.009 0.014" repeatCount="indefinite"/></feTurbulence>
+  <feDisplacementMap in="SourceGraphic" in2="n" scale="26" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
 <div class="stage" id="stage">
   <header><b>Denilson · Educação Física</b><div class="hdr-r"><span>Portfólio</span>
     <!-- From Uiverse.io by vinodjangid07 - https://uiverse.io/vinodjangid07/modern-tiger-48
@@ -70,7 +82,7 @@ const SECTIONS = [
     texto:"Treino técnico, tático e físico para categorias de base. Foco em controle de bola, leitura de jogo e preparação física específica.",
     itens:[["Público","Sub-11 a Sub-17"],["Foco","Técnica e tática"],["Carga","3x por semana"]] },
   { id:"natacao", nome:"Natação", titulo:"Natação", video:"videos/natacao.mp4",
-    cor:"linear-gradient(135deg,#032b4a,#0f7bb8 60%,#032b4a)",
+    cor:"linear-gradient(135deg,#032b4a,#0f7bb8 60%,#032b4a)", imagem:"img/natacao.jpg",
     texto:"Aprendizagem dos quatro nados, respiração e resistência. Aulas progressivas, da adaptação ao meio líquido ao aperfeiçoamento.",
     itens:[["Público","Crianças e adultos"],["Foco","Técnica dos nados"],["Carga","2x por semana"]] },
   { id:"musculacao", nome:"Musculação", titulo:"Musculação", video:"videos/musculacao.mp4",
@@ -93,11 +105,13 @@ nav.style.setProperty("--n", SECTIONS.length);
 const layers = SECTIONS.map(s=>{
   const l = document.createElement("div"); l.className="layer";
   const fb = document.createElement("div"); fb.className="fallback"; fb.style.setProperty("--g", s.cor); l.append(fb);
+  if(s.imagem){ fb.classList.add("kenburns","water"); fb.style.backgroundImage=`url(${s.imagem})`; fb.style.backgroundSize="cover"; fb.style.backgroundPosition="center"; }
   const v = document.createElement("video");
   v.muted=true; v.loop=true; v.playsInline=true; v.preload="auto"; v.setAttribute("muted","");
-  v.addEventListener("loadeddata",()=>fb.style.opacity=0.0);
+  v.addEventListener("loadeddata",()=>fb.style.opacity=0);
   v.addEventListener("error",()=>v.remove());
   v.src = s.video; l.prepend(v); l._v=v;
+  if(s.imagem){ const c=document.createElement("div"); c.className="caustics"; l.append(c); }
   stage.prepend(l); return l;
 });
 const tabs = SECTIONS.map((s,i)=>{
@@ -192,41 +206,16 @@ addEventListener("pointerdown",()=>layers[cur]&&layers[cur]._v&&layers[cur]._v.p
   size(); addEventListener("resize",size);
 
   const TYPES=["futebol","volei","tenis","basquete"];
-  function pent(x,y,r,a){cx.beginPath();for(let i=0;i<5;i++){const t=a+i*Math.PI*2/5;cx.lineTo(x+Math.cos(t)*r,y+Math.sin(t)*r);}cx.closePath();cx.fill();}
+  const IMGS={};TYPES.forEach(t=>{const i=new Image();i.src="img/"+t+".png";IMGS[t]=i;});
   function drawBall(type,r,rot){
-    cx.save();cx.beginPath();cx.arc(0,0,r,0,7);cx.clip();
-    cx.rotate(rot);
-    if(type==="futebol"){
-      cx.fillStyle="#f5f5f2";cx.fillRect(-r,-r,2*r,2*r);
-      cx.fillStyle="#17171a";pent(0,0,r*.3,-Math.PI/2);
-      for(let i=0;i<5;i++){const t=-Math.PI/2+i*Math.PI*2/5+Math.PI/5;pent(Math.cos(t)*r*.92,Math.sin(t)*r*.92,r*.3,t+Math.PI);}
-      cx.strokeStyle="rgba(0,0,0,.35)";cx.lineWidth=r*.025;
-      for(let i=0;i<5;i++){const t=-Math.PI/2+i*Math.PI*2/5;cx.beginPath();cx.moveTo(Math.cos(t)*r*.3,Math.sin(t)*r*.3);cx.lineTo(Math.cos(t)*r*.66,Math.sin(t)*r*.66);cx.stroke();}
-    }else if(type==="volei"){
-      cx.fillStyle="#f6efd8";cx.fillRect(-r,-r,2*r,2*r);
-      for(let k=0;k<3;k++){cx.save();cx.rotate(k*Math.PI*2/3);
-        cx.lineWidth=r*.36;cx.strokeStyle=k%2?"#facc15":"#1d4ed8";cx.lineCap="butt";
-        cx.beginPath();cx.moveTo(-r*1.1,-r*.35);cx.bezierCurveTo(-r*.4,-r*.9,r*.3,r*.1,r*1.1,-r*.3);cx.stroke();
-        cx.lineWidth=r*.03;cx.strokeStyle="rgba(0,0,0,.4)";
-        cx.beginPath();cx.moveTo(-r*1.1,-r*.17);cx.bezierCurveTo(-r*.4,-r*.72,r*.3,r*.28,r*1.1,-r*.12);cx.stroke();
-        cx.restore();}
-    }else if(type==="tenis"){
-      cx.fillStyle="#c8e32c";cx.fillRect(-r,-r,2*r,2*r);
-      cx.strokeStyle="#f7fbe8";cx.lineWidth=r*.1;
-      cx.beginPath();cx.arc(-r*1.35,0,r*1.05,-1,1);cx.stroke();
-      cx.beginPath();cx.arc(r*1.35,0,r*1.05,Math.PI-1,Math.PI+1);cx.stroke();
-    }else{
-      cx.fillStyle="#e9691b";cx.fillRect(-r,-r,2*r,2*r);
-      cx.strokeStyle="#241108";cx.lineWidth=r*.05;
-      cx.beginPath();cx.moveTo(-r,0);cx.lineTo(r,0);cx.moveTo(0,-r);cx.lineTo(0,r);cx.stroke();
-      cx.beginPath();cx.arc(-r*1.3,0,r*.95,-.95,.95);cx.stroke();
-      cx.beginPath();cx.arc(r*1.3,0,r*.95,Math.PI-.95,Math.PI+.95);cx.stroke();
+    const im=IMGS[type];
+    if(im.complete&&im.naturalWidth){
+      cx.save();cx.rotate(rot);cx.drawImage(im,-r,-r,2*r,2*r);cx.restore();
     }
-    cx.restore();
-    // volume: sombra nas bordas + brilho (não gira com a bola)
+    // leve sombra nas bordas para dar volume (não gira com a bola)
     cx.save();cx.beginPath();cx.arc(0,0,r,0,7);cx.clip();
-    let g=cx.createRadialGradient(-r*.35,-r*.4,r*.1,0,0,r);
-    g.addColorStop(0,"rgba(255,255,255,.38)");g.addColorStop(.45,"rgba(255,255,255,0)");g.addColorStop(1,"rgba(0,0,0,.6)");
+    const g=cx.createRadialGradient(-r*.3,-r*.35,r*.3,0,0,r);
+    g.addColorStop(0,"rgba(0,0,0,0)");g.addColorStop(1,"rgba(0,0,0,.35)");
     cx.fillStyle=g;cx.fillRect(-r,-r,2*r,2*r);cx.restore();
   }
 
