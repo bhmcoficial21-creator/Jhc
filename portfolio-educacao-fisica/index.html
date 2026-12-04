@@ -56,6 +56,22 @@ header b{font-weight:700}
  .layer .fallback.poster{z-index:2;left:auto;right:9vw;top:50%;bottom:auto;height:min(78svh,720px);width:auto;aspect-ratio:9/16;transform:translateY(-50%);border-radius:22px;box-shadow:0 0 0 2px rgba(245,168,0,.8)}
  .count{right:2.2vw}
 }
+
+/* stories: barras no topo do vídeo e toque nas laterais */
+.layer{--ch:min(78svh,720px)}
+.layer .bars{position:absolute;z-index:5;left:12px;right:12px;top:78px;display:flex;gap:5px;pointer-events:none}
+.layer .bars i{flex:1;height:3px;border-radius:3px;background:rgba(255,255,255,.35);overflow:hidden}
+.layer .bars b{display:block;height:100%;background:#fff;transform:scaleX(0);transform-origin:left}
+.layer .t{position:absolute;z-index:6;top:0;bottom:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.layer .t.l{left:0;width:35%}.layer .t.r{right:0;width:65%}
+.info{pointer-events:none}.info .btn{pointer-events:auto}
+.info .cap{margin-top:16px;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+.info .cap span{color:var(--muted);margin-right:10px}
+@media(min-width:900px){
+ .layer .bars{left:auto;right:calc(9vw + 12px);width:calc(var(--ch)*9/16 - 24px);top:calc(50% - var(--ch)/2 + 12px)}
+ .layer .t{top:calc(50% - var(--ch)/2);bottom:auto;height:var(--ch);width:calc(var(--ch)*9/32)}
+ .layer .t.l{left:auto;right:calc(9vw + var(--ch)*9/32)}.layer .t.r{right:9vw}
+}
 /* explicação lateral */
 .info{position:absolute;z-index:5;left:5vw;top:50%;transform:translateY(-50%);max-width:min(440px,88vw)}
 .info .tag{font-size:12px;letter-spacing:.34em;color:var(--accent);text-transform:uppercase;margin-bottom:14px}
@@ -98,20 +114,20 @@ nav button.active{color:#fff}
    Sem vídeo, aparece um fundo em degradê no lugar. */
 const WHATS="https://wa.me/5511981419723?text="+encodeURIComponent("Olá, Denilson! Vi seu portfólio e quero saber mais sobre as aulas.");
 const SECTIONS = [
-  { id:"natacao", nome:"Natação", titulo:"Natação", video:"videos/natacao.mp4", poster:"videos/natacao.jpg",
+  { id:"natacao", nome:"Natação", titulo:"Natação", clips:[{v:"videos/natacao.mp4",p:"videos/natacao.jpg",c:"Flutuação com apoio"},{v:"videos/m01.mp4",p:"videos/m01.jpg",c:"Confiança na água"},{v:"videos/m02.mp4",p:"videos/m02.jpg",c:"Professor ao lado"},{v:"videos/m10.mp4",p:"videos/m10.jpg",c:"Entrada na água"}],
     cor:"linear-gradient(135deg,#031a2e,#0b4f7a 60%,#031a2e)",
     texto:"Adaptação à água, flutuação e acompanhamento de perto.",
     itens:[["Público","Crianças"],["Foco","Confiança na água"],["Local","São Paulo/SP"]] },
-  { id:"futebol", nome:"Futebol", titulo:"Futebol", video:"videos/futebol.mp4", poster:"videos/futebol.jpg",
+  { id:"futebol", nome:"Futebol", titulo:"Futebol", clips:[{v:"videos/futebol.mp4",p:"videos/futebol.jpg",c:"Condução de bola"},{v:"videos/m22.mp4",p:"videos/m22.jpg",c:"Coordenação entre cones"},{v:"videos/m20.mp4",p:"videos/m20.jpg",c:"Agilidade e gol"},{v:"videos/m14.mp4",p:"videos/m14.jpg",c:"Treino de goleiro"}],
     cor:"linear-gradient(135deg,#071c10,#145c2a 60%,#071c10)",
     texto:"Condução de bola, coordenação, agilidade e jogo.",
     itens:[["Público","Crianças"],["Foco","Técnica e jogo"],["Local","São Paulo/SP"]] },
-  { id:"basquete", nome:"Basquete e vôlei", titulo:"Basquete<br>e vôlei", video:"videos/basquete.mp4", poster:"videos/basquete.jpg",
+  { id:"basquete", nome:"Basquete e vôlei", titulo:"Basquete<br>e vôlei", clips:[{v:"videos/basquete.mp4",p:"videos/basquete.jpg",c:"Drible em movimento"},{v:"videos/m23.mp4",p:"videos/m23.jpg",c:"Atividades em grupo"}],
     cor:"linear-gradient(135deg,#1e0d03,#8a4210 60%,#1e0d03)",
     texto:"Drible, jogo com bola e atividades em grupo.",
     itens:[["Público","Crianças"],["Foco","Jogo em equipe"],["Local","São Paulo/SP"]] }
 ];
-const DUR = 7000;      // tempo máximo de cada seção (ms)
+const CLIP = 5600;     // duração de cada story (ms)
 const STRIPS = 7;      // número de faixas da transição
 const TRANS = 1300;    // duração da transição (ms)
 
@@ -119,19 +135,18 @@ const stage = document.getElementById("stage"), info = document.getElementById("
       nav = document.getElementById("nav"), count = document.getElementById("count");
 nav.style.setProperty("--n", SECTIONS.length);
 
-const layers = SECTIONS.map(s=>{
+const layers = SECTIONS.map((s,i)=>{
   const l = document.createElement("div"); l.className="layer";
-  const fb = document.createElement("div"); fb.className="fallback"; fb.style.setProperty("--g", s.cor); l.append(fb);
-  if(s.poster){ const bg=document.createElement("div"); bg.className="bgp"; bg.style.backgroundImage=`url(${s.poster})`; l.append(bg);
-    const sm=document.createElement("div"); sm.className="smoke"; l.append(sm); const gw=document.createElement("div"); gw.className="glow"; l.append(gw);
-    fb.classList.add("poster"); fb.style.background=`center/cover url(${s.poster})`; }
-  if(s.imagem){ fb.classList.add("kenburns","water"); fb.style.backgroundImage=`url(${s.imagem})`; fb.style.backgroundSize="cover"; fb.style.backgroundPosition="center"; }
+  const fb = document.createElement("div"); fb.className="fallback poster"; fb.style.setProperty("--g", s.cor); l.append(fb);
+  const bg=document.createElement("div"); bg.className="bgp"; l.append(bg);
+  const sm=document.createElement("div"); sm.className="smoke"; l.append(sm); const gw=document.createElement("div"); gw.className="glow"; l.append(gw);
   const v = document.createElement("video");
   v.muted=true; v.loop=true; v.playsInline=true; v.preload="auto"; v.setAttribute("muted","");
-  v.poster=s.poster||"";
-  v.addEventListener("error",()=>v.remove());
-  v.src = s.video; l.prepend(v); l._v=v;
-  if(s.imagem){ const c=document.createElement("div"); c.className="caustics"; l.append(c); }
+  l.prepend(v); l._v=v; l._bg=bg; l._fb=fb;
+  const bars=document.createElement("div"); bars.className="bars";
+  l._bars=s.clips.map(()=>{const e=document.createElement("i"),f=document.createElement("b");e.append(f);bars.append(e);return f;});
+  l.append(bars);
+  [["l",-1],["r",1]].forEach(([c,d])=>{const t=document.createElement("div");t.className="t "+c;t.onclick=()=>step(d);l.append(t);});
   stage.prepend(l); return l;
 });
 const tabs = SECTIONS.map((s,i)=>{
@@ -146,7 +161,7 @@ function setInfo(i){
   const s=SECTIONS[i];
   info.classList.remove("show");
   info.innerHTML=`<div class="tag">0${i+1} / 0${SECTIONS.length}</div><h1>${s.titulo}</h1><p>${s.texto}</p>
-   <ul>${s.itens.map(x=>`<li><span>${x[0]}</span>${x[1]}</li>`).join("")}</ul><a class="btn cta" href="${WHATS}" target="_blank" rel="noopener">Falar no WhatsApp</a>`;
+   <ul>${s.itens.map(x=>`<li><span>${x[0]}</span>${x[1]}</li>`).join("")}</ul><div class="cap" id="cap"></div><a class="btn cta" href="${WHATS}" target="_blank" rel="noopener">Falar no WhatsApp</a>`;
   count.textContent=s.nome.toUpperCase();
   void info.offsetWidth; info.classList.add("show");
 }
@@ -169,36 +184,57 @@ function applyMask(el,p){
 }
 function clearMask(el){for(const k of ["maskImage","webkitMaskImage","maskPosition","webkitMaskPosition","maskSize","webkitMaskSize","maskRepeat","webkitMaskRepeat"])el.style[k]="";}
 
+let clip=0, ct0=0, loop=0;
+function loadClip(i,k){
+  const L=layers[i], c=SECTIONS[i].clips[k]; clip=k;
+  L._v.poster=c.p; L._v.src=c.v; L._v.currentTime=0; L._v.play().catch(()=>{});
+  L._bg.style.backgroundImage=L._fb.style.backgroundImage=`url(${c.p})`;
+  L._fb.style.background=`center/cover url(${c.p})`;
+  L._bars.forEach((f,j)=>{f.style.transform="scaleX("+(j<k?1:0)+")";});
+  const cap=document.getElementById("cap");
+  if(cap&&i===cur) cap.innerHTML=`<span>${String(k+1).padStart(2,"0")} / ${String(SECTIONS[i].clips.length).padStart(2,"0")}</span>${c.c}`;
+  ct0=performance.now();
+}
+function step(d){            // toque: -1 volta, +1 avança
+  if(busy||cur<0) return;
+  const n=SECTIONS[cur].clips.length, k=clip+d;
+  if(k>=n) return go((cur+1)%SECTIONS.length,true);
+  loadClip(cur,Math.max(0,k));
+}
 function go(i,manual){
   if(busy||i===cur) return;
-  clearTimeout(timer); cancelAnimationFrame(raf);
+  cancelAnimationFrame(raf); loop++;
   const next=layers[i], prev=layers[cur];
-  next._v&&next._v.play().catch(()=>{});
   tabs.forEach((b,k)=>{b.classList.toggle("active",k===i);b.querySelector("i").style.width="0"});
   const finish=()=>{
     if(prev) {prev.classList.remove("on"); prev._v&&prev._v.pause();}
     next.classList.remove("enter"); next.classList.add("on");
     clearMask(next);
-    cur=i; busy=false; startProgress(i);
+    busy=false; startProgress(i);
   };
-  if(!prev){ next.classList.add("on"); setInfo(i); cur=i; startProgress(i); return; }
+  if(!prev){ next.classList.add("on"); cur=i; setInfo(i); loadClip(i,0); startProgress(i); return; }
   busy=true; info.classList.remove("show");
   next.classList.add("enter");
-  const start=performance.now();
-  (function step(now){
+  const start=performance.now(); let started=false;
+  (function stepAnim(now){
     const p=Math.min(1,(now-start)/TRANS);
+    if(!started){started=true;cur=i;loadClip(i,0);}
     applyMask(next,p);
-    if(p>.45&&!info.classList.contains("show")&&!info._set){info._set=1;setInfo(i);}
-    if(p<1) raf=requestAnimationFrame(step); else {info._set=0; finish();}
+    if(p>.45&&!info._set){info._set=1;setInfo(i);loadClip(i,0);}
+    if(p<1) raf=requestAnimationFrame(stepAnim); else {info._set=0; finish();}
   })(start);
 }
 function startProgress(i){
-  t0=performance.now();
-  const bar=tabs[i].querySelector("i");
+  const my=++loop; ct0=performance.now();
+  const bar=tabs[i].querySelector("i"), n=SECTIONS[i].clips.length;
   (function tick(now){
-    const p=Math.min(1,(now-t0)/DUR); bar.style.width=p*100+"%";
-    if(p<1) raf=requestAnimationFrame(tick); else go((i+1)%SECTIONS.length);
-  })(t0);
+    if(my!==loop) return;
+    const p=Math.min(1,(now-ct0)/CLIP);
+    layers[i]._bars[clip].style.transform="scaleX("+p+")";
+    bar.style.width=((clip+p)/n*100)+"%";
+    if(p>=1){ if(clip<n-1){ loadClip(i,clip+1); } else { go((i+1)%SECTIONS.length); return; } }
+    raf=requestAnimationFrame(tick);
+  })(ct0);
 }
 // pesquisa: Enter vai para a modalidade que combina com o texto
 const norm=t=>t.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
@@ -211,7 +247,7 @@ document.getElementById("pfSearch").addEventListener("keydown",e=>{
 });
 // começa sozinho; clique/tecla só para pular, não é necessário
 go(0);
-addEventListener("keydown",e=>{ if(e.key==="ArrowRight")go((cur+1)%SECTIONS.length,1); if(e.key==="ArrowLeft")go((cur-1+SECTIONS.length)%SECTIONS.length,1);});
+addEventListener("keydown",e=>{ if(e.key==="ArrowRight")step(1); if(e.key==="ArrowLeft")step(-1);});
 // alguns navegadores bloqueiam autoplay até o 1º toque
 addEventListener("pointerdown",()=>layers[cur]&&layers[cur]._v&&layers[cur]._v.play().catch(()=>{}),{once:true});
 
