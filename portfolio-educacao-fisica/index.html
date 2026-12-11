@@ -50,16 +50,14 @@ header b{font-weight:700}
 .layer .glow{position:absolute;inset:0;background:radial-gradient(ellipse 60% 55% at 72% 45%,rgba(245,168,0,.22),transparent 70%)}
 /* vídeo vertical: tela cheia no celular, "cartão" dourado no computador */
 .layer video{object-fit:cover}
-@media(max-width:899px){.layer .fallback.poster,.layer .bgp{display:none}}
-@media(min-width:900px){
- .layer video{z-index:3;left:auto;right:9vw;top:50%;bottom:auto;height:min(78svh,720px);width:auto;aspect-ratio:9/16;transform:translateY(-50%);border-radius:22px;box-shadow:0 20px 60px rgba(0,0,0,.6),0 0 0 2px rgba(245,168,0,.8),0 0 40px rgba(245,168,0,.28)}
- .layer .fallback.poster{z-index:2;left:auto;right:9vw;top:50%;bottom:auto;height:min(78svh,720px);width:auto;aspect-ratio:9/16;transform:translateY(-50%);border-radius:22px;box-shadow:0 0 0 2px rgba(245,168,0,.8)}
- .count{right:2.2vw}
+/* vídeo em tela cheia em qualquer aparelho; foto só aparece enquanto o vídeo carrega */
+.layer .bgp{display:none}
+@media(min-width:900px){.count{right:2.2vw}}
 }
 
 /* stories: barras no topo do vídeo e toque nas laterais */
 .layer{--ch:min(78svh,720px)}
-.layer .bars{position:absolute;z-index:5;left:12px;right:12px;top:78px;display:flex;gap:5px;pointer-events:none}
+.layer .bars{position:absolute;z-index:5;left:5vw;right:5vw;top:84px;display:flex;gap:5px;pointer-events:none}
 .layer .bars i{flex:1;height:3px;border-radius:3px;background:rgba(255,255,255,.35);overflow:hidden}
 .layer .bars b{display:block;height:100%;background:#fff;transform:scaleX(0);transform-origin:left}
 .layer .t{position:absolute;z-index:6;top:0;bottom:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -67,11 +65,6 @@ header b{font-weight:700}
 .info{pointer-events:none}.info .btn{pointer-events:auto}
 .info .cap{margin-top:16px;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
 .info .cap span{color:var(--muted);margin-right:10px}
-@media(min-width:900px){
- .layer .bars{left:auto;right:calc(9vw + 12px);width:calc(var(--ch)*9/16 - 24px);top:calc(50% - var(--ch)/2 + 12px)}
- .layer .t{top:calc(50% - var(--ch)/2);bottom:auto;height:var(--ch);width:calc(var(--ch)*9/32)}
- .layer .t.l{left:auto;right:calc(9vw + var(--ch)*9/32)}.layer .t.r{right:9vw}
-}
 /* explicação lateral */
 .info{position:absolute;z-index:5;left:5vw;top:50%;transform:translateY(-50%);max-width:min(440px,88vw)}
 .info .tag{font-size:12px;letter-spacing:.34em;color:var(--accent);text-transform:uppercase;margin-bottom:14px}
