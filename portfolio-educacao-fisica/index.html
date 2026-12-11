@@ -135,7 +135,7 @@ const layers = SECTIONS.map((s,i)=>{
   const sm=document.createElement("div"); sm.className="smoke"; l.append(sm); const gw=document.createElement("div"); gw.className="glow"; l.append(gw);
   const v = document.createElement("video");
   v.muted=true; v.loop=true; v.playsInline=true; v.preload="auto"; v.setAttribute("muted","");
-  l.prepend(v); l._v=v; l._bg=bg; l._fb=fb;
+  fb.after(v); l._v=v; l._bg=bg; l._fb=fb;
   const bars=document.createElement("div"); bars.className="bars";
   l._bars=s.clips.map(()=>{const e=document.createElement("i"),f=document.createElement("b");e.append(f);bars.append(e);return f;});
   l.append(bars);
